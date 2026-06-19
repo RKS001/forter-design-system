@@ -1,0 +1,85 @@
+==========================================================================
+KYB RING / SELLER-TRUST SIGNAL REPORT
+mode: MOCK   seed: Smart Choice Kitchens Limited
+NOTE: offline mode. Company NUMBERS are synthetic placeholders.
+      Names and the documented fraud facts are real; --live pulls real numbers.
+==========================================================================
+
+[Tier A] OPERATOR RECURRENCE  ->  illustrative score 100/100
+  operator: Toni Amana WARRINGTON  | DOB (1990, 5)  | 6 companies
+  name variants seen: Toni Amana WARRINGTON, Toni AMANA
+
+[Tier A] ENTITY RESOLUTION — identities Companies House did NOT link, we did:
+  Toni Amana WARRINGTON: 2 separate CH officer IDs -> 1 person (matched on name+DOB across 6 companies)
+
+[Tier A] LINKED CO-DIRECTORS / SECONDARY OPERATORS:
+  A (mock) ASSOCIATE  | DOB (1988, 11) | shares 3 companies with the ring
+
+[Tier A] RING MEMBERS:
+  MOCK-YSK01     Your Style Kitchens Ltd                    dissolved      inc 2021-09-06
+  MOCK-YSK02     Your Style Kitchens & Bathrooms Ltd        dissolved      inc 2022-01-10
+  MOCK-DES03     Designer Kitchens and Bathrooms Limited    dissolved      inc 2022-03-21
+  MOCK-SCK04     Smart Choice Kitchens Limited              liquidation    inc 2022-11-15
+  MOCK-EMP05     Empire Kitchens and Bathrooms Limited      liquidation    inc 2023-02-20
+  MOCK-CON06     Connect Kitchens Limited                   liquidation    inc 2023-07-10
+
+[Tier A] SHARED REGISTERED OFFICE (shared-infrastructure edges):
+  3 companies share an address: Smart Choice Kitchens, Connect Kitchens, Empire Kitchens and Bathrooms
+  3 companies share an address: Designer Kitchens and Bathrooms, Your Style Kitchens, Your Style Kitchens & Bathrooms
+
+[Tier A] ONBOARDING VELOCITY: up to 3 incorporations within any 12 months
+
+[cross-cutting] SERIAL INCORPORATION CHAIN (same operator; gap<0 = overlapping operation):
+  Your Style Kitchens  ->  Your Style Kitchens & Bathrooms (overlap 582d)
+  Your Style Kitchens & Bathrooms  ->  Designer Kitchens and Bathrooms (overlap 561d)
+  Designer Kitchens and Bathrooms  ->  Smart Choice Kitchens (overlap 420d)
+  Smart Choice Kitchens  ->  Empire Kitchens and Bathrooms (overlap 715d)
+  Empire Kitchens and Bathrooms  ->  Connect Kitchens (overlap 575d)
+
+[Tier A] PSC / UBO CONTROL CONCENTRATION:
+  Mrs Toni Amana Warrington: significant control over 6 companies
+
+[label] OFFICIAL DISQUALIFICATION (true-positive register hit):
+  Toni Amana WARRINGTON: appears on the Companies House disqualified-officers register
+
+[Tier A] ADDRESS SATURATION / VIRTUAL OFFICE:
+  postcode M11AA: 842 companies registered (virtual-office) — ring members here: Smart Choice Kitchens, Empire Kitchens and Bathrooms, Connect Kitchens
+
+[Tier A] ADDRESS INVALID / DISPUTED:
+  Empire Kitchens and Bathrooms: undeliverable-registered-office
+  Connect Kitchens: registered-office-in-dispute
+
+[Tier A] DIRECTORLESS TRADING (all directors resigned, company still trading):
+  Empire Kitchens and Bathrooms (liquidation)
+
+[Tier A] CONTROL HANDOVER (director out + different director in, short window):
+  Connect Kitchens: Toni Amana WARRINGTON out -> Chris (mock) NEWMAN in (gap 0d)
+
+[Tier F] IDENTITY NOT VERIFIED (ECCTA statement overdue, never verified):
+  Toni Amana WARRINGTON @ Connect Kitchens
+  Toni Amana WARRINGTON @ Designer Kitchens and Bathrooms
+  Toni Amana WARRINGTON @ Empire Kitchens and Bathrooms
+  Toni Amana WARRINGTON @ Smart Choice Kitchens
+  Toni AMANA @ Your Style Kitchens
+  Toni AMANA @ Your Style Kitchens & Bathrooms
+
+[note] HIGH-FANOUT OFFICERS skipped during expansion (likely nominee / formations agent):
+  QUICK FORMATIONS LTD (ofc_form): 500 appointments
+
+[registry] FILING / STATUS DISCREPANCIES:
+  Smart Choice Kitchens: liquidation, no-accounts-filed
+  Empire Kitchens and Bathrooms: liquidation, no-accounts-filed
+  Connect Kitchens: liquidation, no-accounts-filed
+  Designer Kitchens and Bathrooms: dissolved, no-accounts-filed
+  Your Style Kitchens: dissolved, no-accounts-filed
+  Your Style Kitchens & Bathrooms: dissolved, no-accounts-filed
+
+--------------------------------------------------------------------------
+HONESTY NOTE (spec §8): where a ring is connected only by investigation —
+shared phone / payment / device / modus operandi — and NOT by any shared
+officer, PSC, or address, this public pull cannot reconstruct the link, and
+that gap is reported rather than hidden. NOT reproducible from public data
+(the moat): cross-merchant chargeback/dispute outcomes, device fingerprint,
+behavioral signals, real payout instruments. This report proves the
+corporate-graph slice. The rest is what Forter sells.
+--------------------------------------------------------------------------

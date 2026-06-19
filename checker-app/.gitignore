@@ -1,0 +1,10 @@
+# Python virtualenv
+.venv/
+
+# Generated output directories (graphs + reports)
+out/
+out_live/
+
+# Python caches
+__pycache__/
+*.pyc
