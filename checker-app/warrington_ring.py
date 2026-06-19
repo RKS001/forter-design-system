@@ -109,12 +109,19 @@ def same_person(a_name, a_dob, b_name, b_dob) -> bool:
 # Companies House client (live + mock share one interface)
 # ----------------------------------------------------------------------------- #
 class CHClient:
-    def __init__(self, api_key: str, throttle: float = 0.4):
+    def __init__(self, api_key: str, throttle: float = 0.4, max_requests: int | None = None):
         self.s = requests.Session()
         self.s.auth = (api_key, "")
         self.throttle = throttle
+        self.max_requests = max_requests   # hard cap on CH HTTP calls (None = unlimited)
+        self.requests = 0
+        self.over_budget = False
 
     def _get(self, path: str, params: dict | None = None):
+        if self.max_requests is not None and self.requests >= self.max_requests:
+            self.over_budget = True       # walk() checks this and stops cleanly
+            return None
+        self.requests += 1
         url = f"{CH_BASE}{path}"
         for attempt in range(5):
             time.sleep(self.throttle)
@@ -415,6 +422,8 @@ def walk(client, seeds, max_depth, max_appts_expand, max_nodes,
 
     def run_bfs():
         while queue:
+            if getattr(client, "over_budget", False):
+                break
             num, depth = queue.pop(0)
             if num in seen or len(seen) >= max_nodes:
                 continue

@@ -75,7 +75,7 @@
         <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);display:flex;color:#A9B4C7">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
         </span>
-        <input value="{{ search }}" onInput="{{ onSearchInput }}" placeholder="Search merchants, IDs, payout accounts…" style="width:100%;height:40px;border:1px solid #E7ECF4;background:#F6F8FC;border-radius:10px;padding:0 14px 0 38px;font-size:13.5px;color:#16223D;outline:none" />
+        <input value="{{ search }}" onInput="{{ onSearchInput }}" onKeyDown="{{ onSearchKey }}" placeholder="Search merchant in UK — Live Beta" style="width:100%;height:40px;border:1px solid #E7ECF4;background:#F6F8FC;border-radius:10px;padding:0 14px 0 38px;font-size:13.5px;font-weight:700;color:#16223D;outline:none" />
         <sc-if value="{{ searchHasResults }}" hint-placeholder-val="{{ false }}">
           <div style="position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid #E7ECF4;border-radius:12px;box-shadow:0 16px 40px rgba(20,40,80,.16);padding:6px;z-index:60">
             <sc-for list="{{ searchResults }}" as="sr" hint-placeholder-count="3">
@@ -866,6 +866,7 @@ class Component extends DCLogic {
       const segs = msg.segs.map((sg) => {
         if (!isUser && sg.open) return { t: sg.t, onClick: () => this.openCase(sg.open), style: linkStyle };
         if (!isUser && sg.cite) return { t: sg.t, onClick: () => this.citeClick(sg.cite), style: citeStyle };
+        if (!isUser && sg.bold) return { t: sg.t, onClick: undefined, style: 'white-space:pre-wrap;font-weight:700;color:#16223D' };
         return { t: sg.t, onClick: undefined, style: 'white-space:pre-wrap' };
       });
       const hasAction = !isUser && !!msg.action && !!actLabels[msg.action];
@@ -1058,6 +1059,100 @@ class Component extends DCLogic {
   showToast(text) { this.setState({ toast: text }); clearTimeout(this._toastT); this._toastT = setTimeout(() => this.setState({ toast: null }), 3000); }
   toggleFourEyes = () => { const v = !this.state.fourEyes; this.setState({ fourEyes: v }); this.showToast('Four-eyes (maker-checker) ' + (v ? 'enabled' : 'disabled')); };
   onSearch = (e) => this.setState({ search: e.target.value });
+
+  // ---------- live UK KYB search (Companies House, via the checker backend) ----------
+  kybApiBase() {
+    try { const p = new URLSearchParams(location.search).get('api'); if (p) return p.replace(/\/+$/, ''); } catch (e) {}
+    if (typeof window !== 'undefined' && window.KYB_API_BASE) return String(window.KYB_API_BASE).replace(/\/+$/, '');
+    return 'http://localhost:8787';
+  }
+  onSearchKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); this.runUkSearch((this.state.search || '').trim()); } };
+  runUkSearch(q) {
+    if (!q) return;
+    const id = this.chatContextId();
+    const patch = { thinking: id, searchHasResults: false };
+    if (this.state.prismCollapsed) patch.prismCollapsed = false;
+    this.setState(s => {
+      const c = s.chats[id] || { messages: [], input: '' };
+      return { ...patch, chats: { ...s.chats, [id]: { ...c, messages: [...c.messages, { role: 'user', segs: [{ t: 'KYB UK · ' + q }], action: null }] } } };
+    });
+    this.scrollChat();
+    fetch(this.kybApiBase() + '/api/discover?q=' + encodeURIComponent(q))
+      .then(r => r.json())
+      .then(data => {
+        const segs = (data && data.empty) ? [{ t: data.message || ('No UK company matched “' + q + '”.') }] : this.formatKybSegs(data, q);
+        this.pushMsg(id, { role: 'assistant', segs, action: null });
+        this.setState({ thinking: null });
+        this.scrollChat();
+      })
+      .catch(err => {
+        this.pushMsg(id, { role: 'assistant', segs: [
+          { t: 'Live KYB backend unreachable', bold: true },
+          { t: '. Start it in checker-app with ' },
+          { t: 'uvicorn server:app --port 8787', bold: true },
+          { t: ' (CH_API_KEY set), or point the page at a deployed API via ?api=https://your-host. [' + String(err) + ']' },
+        ], action: null });
+        this.setState({ thinking: null });
+        this.scrollChat();
+      });
+  }
+  // All output formatting below is regex-driven (title-case, status, UK postcode, thousands).
+  formatKybSegs(data, q) {
+    const tc = s => String(s || '').toLowerCase()
+      .replace(/\b([a-z])([a-z'&-]*)/g, (m, a, b) => a.toUpperCase() + b)
+      .replace(/\b(Ltd|Llp|Plc|Uk|Psc|Ubo)\b/g, w => w.toUpperCase());
+    const ps = s => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const pc = s => String(s || '').toUpperCase().replace(/\s+/g, '').replace(/^(.+?)(\d\w{2})$/, '$1 $2');
+    const grp = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const op = data.operator || {};
+    const segs = [];
+    segs.push({ t: 'KYB ring check · ' + tc(data.seed.name) + ' (' + data.seed.number + ')\n', bold: true });
+    segs.push({ t: 'Illustrative risk score ' });
+    segs.push({ t: data.score + '/100', bold: true });
+    segs.push({ t: '  ·  ' + data.ring_size + ' companies  ·  ' + data.requests_used + '/' + data.budget + ' CH calls' + (data.budget_hit ? ' (40-call cap hit — partial)' : '') + '\n\n' });
+    if (op && op.display) {
+      segs.push({ t: 'Operator  ', bold: true });
+      segs.push({ t: tc(op.display) + '  —  ' + op.companies + ' companies' + (op.officer_ids >= 2 ? ' · ' + op.officer_ids + ' separate CH officer IDs merged (Companies House did not link them)' : '') + '\n' });
+    }
+    (data.entity_resolution || []).forEach(p => segs.push({ t: '●  entity resolution: ' + tc(p.display) + ' — ' + p.officer_ids + ' officer IDs → 1 person across ' + p.companies + ' companies\n' }));
+    (data.secondary_operators || []).forEach(p => segs.push({ t: '●  co-director: ' + tc(p.display) + ' — shares ' + p.companies + ' companies\n' }));
+    segs.push({ t: '\nRing members\n', bold: true });
+    (data.ring || []).forEach(r => segs.push({ t: '●  ' + tc(r.name) + '  ·  ' + r.number + '  ·  ' + ps(r.status) + '\n' }));
+    if ((data.address_saturation || []).length) {
+      segs.push({ t: '\nAddress saturation / virtual office\n', bold: true });
+      data.address_saturation.forEach(a => segs.push({ t: '●  ' + pc(a.postcode) + '  —  ' + grp(a.hits) + ' companies (' + ps(a.classification) + ')\n' }));
+    }
+    if ((data.address_flags || []).length) {
+      segs.push({ t: '\nAddress invalid / disputed\n', bold: true });
+      data.address_flags.forEach(a => segs.push({ t: '●  ' + tc(a.name) + ': ' + a.flags.map(ps).join(', ') + '\n' }));
+    }
+    if ((data.handovers || []).length) {
+      segs.push({ t: '\nControl handover\n', bold: true });
+      data.handovers.forEach(h => segs.push({ t: '●  ' + tc(h.company) + ': director out → different director in (gap ' + h.gap + 'd)\n' }));
+    }
+    if ((data.directorless || []).length) {
+      segs.push({ t: '\nDirectorless trading\n', bold: true });
+      data.directorless.forEach(n => segs.push({ t: '●  ' + tc(n) + '\n' }));
+    }
+    if ((data.unverified_identity || []).length) {
+      segs.push({ t: '\nIdentity not verified (ECCTA): ', bold: true });
+      segs.push({ t: data.unverified_identity.length + ' officer record(s) overdue and never verified\n' });
+    }
+    if ((data.disqualified || []).length) {
+      segs.push({ t: '\nDisqualification register hit: ', bold: true });
+      segs.push({ t: data.disqualified.map(tc).join(', ') + '\n' });
+    }
+    if ((data.psc_concentration || []).length) {
+      segs.push({ t: '\nPSC / UBO concentration\n', bold: true });
+      data.psc_concentration.forEach(p => segs.push({ t: '●  ' + tc(p.name) + ' — control over ' + p.companies + ' companies\n' }));
+    }
+    if ((data.phoenix_pairs || []).length) {
+      segs.push({ t: '\nSerial-incorporation chain: ', bold: true });
+      segs.push({ t: data.phoenix_pairs.length + ' successor pair(s) · up to ' + data.window_max + ' incorporations / 12mo\n' });
+    }
+    segs.push({ t: '\nPublic-record corporate-graph slice only. Transactional signals — chargebacks, device, payouts — are not in any registry.' });
+    return segs;
+  }
   toggleBell = () => this.setState({ notifOpen: !this.state.notifOpen });
   setFilter = (tier) => this.setState({ filterTier: tier });
   toggleSort = () => this.setState({ sortBy: this.state.sortBy === 'risk' ? 'time' : 'risk' });
@@ -1189,7 +1284,7 @@ class Component extends DCLogic {
       loading: false,
       isPortfolio: view === 'portfolio', isQueue: view === 'queue', isCase: view === 'case',
       isMonitoring: view === 'monitoring', isPolicies: view === 'policies', isAudit: view === 'audit',
-      navItems, search: S.search, onSearchInput: this.onSearch,
+      navItems, search: S.search, onSearchInput: this.onSearch, onSearchKey: this.onSearchKey,
       searchHasResults: searchResults.length > 0, searchResults,
       onToggleFourEyes: this.toggleFourEyes, fourEyesOn: S.fourEyes, fourEyesText: S.fourEyes ? 'On' : 'Off',
       fourEyesStyle: 'display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid ' + (S.fourEyes ? '#C7BCF9' : '#E7ECF4') + ';color:' + (S.fourEyes ? '#6D45F5' : '#8492AB') + ';background:' + (S.fourEyes ? '#F1ECFE' : '#fff'),
