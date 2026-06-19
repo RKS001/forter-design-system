@@ -1,0 +1,14 @@
+# Render blueprint for the Forter-KYB checker API (the dashboard search backend).
+# Deploy: Render dashboard -> New -> Blueprint -> connect RKS001/forter-KYB.
+# Then set the CH_API_KEY secret (a Live REST Companies House key) on the service.
+services:
+  - type: web
+    name: forter-kyb-api
+    runtime: python
+    rootDir: checker-app
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: CH_API_KEY
+        sync: false        # set this secret in the Render dashboard, not in git

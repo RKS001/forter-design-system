@@ -47,13 +47,10 @@ import time
 from collections import defaultdict
 from datetime import date, datetime
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.dates as mdates
-import matplotlib.patches as mpatches
-import matplotlib.pyplot as plt
-import networkx as nx
 import requests
+
+# matplotlib / networkx are imported lazily inside the two render_* functions so
+# the API server (which never draws graphs) can run without those heavy deps.
 
 CH_BASE = "https://api.company-information.service.gov.uk"
 TODAY = date.today()
@@ -763,6 +760,12 @@ def short(name):
 
 
 def render_graph(companies, people, sig, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.patches as mpatches
+    import matplotlib.pyplot as plt
+    import networkx as nx
+
     G = nx.Graph()
     op_companies = sig["operator"]["companies"] if sig["operator"] else set()
 
@@ -849,6 +852,11 @@ def render_graph(companies, people, sig, path):
 
 
 def render_timeline(companies, sig, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
     rows = sorted(companies.values(), key=lambda c: c.get("_created") or date.min)
     fig, ax = plt.subplots(figsize=(13, 0.7 * len(rows) + 2))
     for i, c in enumerate(rows):

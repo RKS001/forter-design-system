@@ -1,0 +1,6 @@
+# API server deps only (the /api endpoints never render graphs).
+# The CLI's graph output additionally needs: networkx, matplotlib
+fastapi
+uvicorn[standard]
+requests
+python-dateutil
