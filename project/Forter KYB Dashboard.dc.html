@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:#EFF2F7;color:#41506B;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  button{font-family:inherit;cursor:pointer}
+  input{font-family:inherit}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-thumb{background:#D2D9E6;border-radius:7px;border:3px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:#BCC6D8;background-clip:content-box;border:3px solid transparent}
+  @keyframes vk-blink{0%,100%{opacity:.2}50%{opacity:1}}
+  @keyframes vk-fadeup{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @keyframes vk-fadein{from{opacity:0}to{opacity:1}}
+  @keyframes vk-ring{0%{box-shadow:0 0 0 0 rgba(43,108,246,.35)}100%{box-shadow:0 0 0 12px rgba(43,108,246,0)}}
+  @keyframes vk-pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div style="display:flex;height:100vh;width:100%;overflow:hidden;background:#EFF2F7;position:relative">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside style="{{ sidebarStyle }}">
+    <div style="{{ navHeaderStyle }}">
+      <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2B6CF6,#1E51C9);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(43,108,246,.32);flex:none">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+      </div>
+      <div style="{{ navWordmarkStyle }}">
+        <div style="font-size:18px;font-weight:800;color:#16223D;letter-spacing:-.02em">forter</div>
+        <div style="font-size:10.5px;font-weight:600;color:#8492AB;letter-spacing:.02em">Seller Trust · KYB</div>
+      </div>
+    </div>
+
+    <button onClick="{{ onToggleNav }}" title="Toggle navigation" style="{{ navToggleStyle }}">
+      <span style="display:flex;align-items:center;justify-content:center;flex:none">{{ navToggleIcon }}</span>
+      <span style="{{ navToggleLabelStyle }}">Collapse</span>
+    </button>
+
+    <nav style="padding:6px 12px;display:flex;flex-direction:column;gap:3px">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="5">
+        <button onClick="{{ item.onClick }}" title="{{ item.label }}" style="{{ item.style }}">
+          <span style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none">{{ item.icon }}</span>
+          <span style="{{ item.labelStyle }}">{{ item.label }}</span>
+          <span style="{{ item.badgeStyle }}">{{ item.count }}</span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <div style="{{ navFooterStyle }}">
+      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5B9BFF,#2B6CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex:none">AO</div>
+      <div style="{{ navUserStyle }}">
+        <div style="font-size:13px;font-weight:700;color:#16223D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Amara Okafor</div>
+        <div style="font-size:11px;color:#8492AB">Trust &amp; Risk Reviewer</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN COLUMN ================= -->
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+
+    <!-- TOPBAR -->
+    <header style="height:62px;flex:none;background:#fff;border-bottom:1px solid #E7ECF4;display:flex;align-items:center;gap:16px;padding:0 22px;z-index:4">
+      <div style="position:relative;flex:1;max-width:440px">
+        <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);display:flex;color:#A9B4C7">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+        </span>
+        <input value="{{ search }}" onInput="{{ onSearchInput }}" placeholder="Search merchants, IDs, payout accounts…" style="width:100%;height:40px;border:1px solid #E7ECF4;background:#F6F8FC;border-radius:10px;padding:0 14px 0 38px;font-size:13.5px;color:#16223D;outline:none" />
+        <sc-if value="{{ searchHasResults }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid #E7ECF4;border-radius:12px;box-shadow:0 16px 40px rgba(20,40,80,.16);padding:6px;z-index:60">
+            <sc-for list="{{ searchResults }}" as="sr" hint-placeholder-count="3">
+              <button onClick="{{ sr.onClick }}" style="display:flex;width:100%;align-items:center;gap:10px;padding:9px 11px;border:none;background:none;border-radius:8px;text-align:left">
+                <span style="{{ sr.dot }}"></span>
+                <span style="flex:1;min-width:0"><span style="font-size:13.5px;font-weight:700;color:#16223D">{{ sr.name }}</span> <span style="font-family:'Roboto Mono',monospace;font-size:11px;color:#8492AB">{{ sr.id }}</span></span>
+                <span style="{{ sr.pill }}">{{ sr.statusLabel }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="flex:1"></div>
+
+      <button onClick="{{ onToggleFourEyes }}" title="Maker-checker: high-tier decisions require a second approver" style="{{ fourEyesStyle }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s8-4.5 8-10.5V5l-8-3-8 3v5.5C4 16.5 12 21 12 21z"></path><path d="M9 11.5l2 2 4-4"></path></svg>
+        <span>Four-eyes {{ fourEyesText }}</span>
+      </button>
+
+      <div style="position:relative">
+        <button onClick="{{ onBell }}" style="width:40px;height:40px;border-radius:10px;border:1px solid #E7ECF4;background:#fff;display:flex;align-items:center;justify-content:center;color:#5A6B85;position:relative">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+          <span style="position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#E5484D;border:1.5px solid #fff"></span>
+        </button>
+        <sc-if value="{{ notifOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:46px;right:0;width:320px;background:#fff;border:1px solid #E7ECF4;border-radius:12px;box-shadow:0 16px 40px rgba(20,40,80,.16);z-index:60;overflow:hidden">
+            <div style="padding:12px 14px;border-bottom:1px solid #EEF1F7;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB">Notifications</div>
+            <sc-for list="{{ notifs }}" as="n" hint-placeholder-count="3">
+              <button onClick="{{ n.onClick }}" style="display:flex;gap:10px;width:100%;padding:11px 14px;border:none;background:none;text-align:left;border-bottom:1px solid #F3F5FA">
+                <span style="{{ n.dot }}"></span>
+                <span style="flex:1"><span style="font-size:13px;color:#41506B;display:block;line-height:1.35">{{ n.text }}</span><span style="font-size:11px;color:#A9B4C7">{{ n.when }}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <button style="width:40px;height:40px;border-radius:10px;border:1px solid #E7ECF4;background:#fff;display:flex;align-items:center;justify-content:center;color:#5A6B85">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+    </header>
+
+    <!-- CONTENT + PRISM RAIL -->
+    <div style="flex:1;display:flex;min-height:0">
+    <main style="flex:1;overflow:hidden;min-height:0;position:relative">
+
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#8492AB">
+          <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2B6CF6,#1E51C9);display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></div>
+          <div style="font-size:13px">Loading portfolio…</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ PORTFOLIO ============ -->
+      <sc-if value="{{ isPortfolio }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;overflow:auto;padding:26px 30px 60px">
+          <div style="max-width:1160px;margin:0 auto">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px">
+              <div>
+                <div style="font-size:22px;font-weight:800;color:#16223D;letter-spacing:-.02em">Portfolio</div>
+                <div style="font-size:13.5px;color:#8492AB;margin-top:2px">Seller onboarding &amp; verification overview · last 30 days</div>
+              </div>
+              <div style="font-size:12.5px;color:#8492AB;display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:#1E9E48"></span>Engine live · re-scoring continuously</div>
+            </div>
+
+            <!-- KPI hero -->
+            <div style="background:#fff;border:1px solid #E7ECF4;border-radius:16px;box-shadow:0 8px 30px rgba(20,40,80,.06);padding:26px 30px;margin-top:18px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));row-gap:20px">
+                <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+                  <div style="{{ k.wrap }}">
+                    <div style="display:flex;align-items:center;gap:9px"><span style="font-size:31px;font-weight:800;color:#16223D;letter-spacing:-.02em;line-height:1">{{ k.value }}</span><span style="{{ k.iconWrap }}">{{ k.icon }}</span></div>
+                    <div style="font-size:14px;font-weight:600;color:#41506B;margin-top:8px">{{ k.label }}</div>
+                    <div style="font-size:12px;color:#8492AB;margin-top:3px">{{ k.sub }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top:22px;padding-top:18px;border-top:1px solid #EEF1F7;display:flex;align-items:center;gap:10px">
+                <div style="flex:1;height:9px;border-radius:6px;overflow:hidden;display:flex;background:#EEF1F7">
+                  <div style="{{ autoBar.approved }}"></div>
+                  <div style="{{ autoBar.blocked }}"></div>
+                  <div style="{{ autoBar.human }}"></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:22px;margin-top:11px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#5A6B85"><span style="width:9px;height:9px;border-radius:3px;background:#1E9E48"></span>Auto-approved <b style="color:#16223D">3,712</b></div>
+                <div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#5A6B85"><span style="width:9px;height:9px;border-radius:3px;background:#E5484D"></span>Auto-blocked <b style="color:#16223D">318</b></div>
+                <div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#5A6B85"><span style="width:9px;height:9px;border-radius:3px;background:#2B6CF6"></span>Human-reviewed <b style="color:#16223D">152</b></div>
+                <div style="margin-left:auto;font-size:12.5px;color:#8492AB">You touched <b style="color:#2B6CF6">3.6%</b> of merchants — the engine cleared the rest.</div>
+              </div>
+            </div>
+
+            <!-- Attention strip -->
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8492AB;margin:26px 0 12px">Needs your attention</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px">
+              <sc-for list="{{ attention }}" as="a" hint-placeholder-count="4">
+                <button onClick="{{ a.onClick }}" style="{{ a.wrap }}">
+                  <div style="display:flex;align-items:center;justify-content:space-between">
+                    <span style="{{ a.tag }}">{{ a.tagLabel }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2CBDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+                  </div>
+                  <div style="font-size:38px;font-weight:800;color:#16223D;line-height:1;margin-top:14px">{{ a.count }}</div>
+                  <div style="font-size:13px;color:#5A6B85;margin-top:6px">{{ a.label }}</div>
+                </button>
+              </sc-for>
+            </div>
+
+            <!-- Risk dist + monitoring -->
+            <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px">
+              <div style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);padding:18px 20px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                  <div style="font-size:14px;font-weight:700;color:#16223D">Risk distribution</div>
+                  <div style="display:flex;gap:14px;font-size:11.5px;color:#8492AB">
+                    <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:2px;background:#2BA84A"></span>Low</span>
+                    <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:2px;background:#E8910C"></span>Med</span>
+                    <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:2px;background:#E5484D"></span>High</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;height:160px;padding-top:14px">
+                  <sc-for list="{{ riskBars }}" as="b" hint-placeholder-count="7">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+                      <div style="width:100%;max-width:34px;display:flex;flex-direction:column;border-radius:5px 5px 0 0;overflow:hidden">
+                        <div style="{{ b.high }}"></div>
+                        <div style="{{ b.medium }}"></div>
+                        <div style="{{ b.low }}"></div>
+                      </div>
+                      <div style="font-size:11px;color:#8492AB;font-weight:600">{{ b.day }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);padding:18px 20px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                  <div style="font-size:14px;font-weight:700;color:#16223D">Recent monitoring alerts</div>
+                  <button onClick="{{ onGoMonitoring }}" style="font-size:12.5px;font-weight:600;color:#2B6CF6;border:none;background:none">View all</button>
+                </div>
+                <sc-for list="{{ monAlerts }}" as="ma" hint-placeholder-count="3">
+                  <button onClick="{{ ma.onClick }}" style="display:flex;gap:11px;width:100%;align-items:flex-start;padding:11px 0;border:none;border-bottom:1px solid #F3F5FA;background:none;text-align:left">
+                    <span style="{{ ma.dot }}"></span>
+                    <span style="flex:1;min-width:0">
+                      <span style="font-size:13.5px;font-weight:700;color:#16223D;display:block">{{ ma.name }}</span>
+                      <span style="font-size:12px;color:#8492AB;display:block;line-height:1.35;margin-top:1px">{{ ma.text }}</span>
+                    </span>
+                    <span style="font-size:11px;color:#A9B4C7;white-space:nowrap">{{ ma.when }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ REVIEW QUEUE ============ -->
+      <sc-if value="{{ isQueue }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;overflow:auto;padding:26px 30px 60px">
+          <div style="max-width:1160px;margin:0 auto">
+            <div style="font-size:22px;font-weight:800;color:#16223D;letter-spacing:-.02em">Review Queue</div>
+            <div style="font-size:13.5px;color:#8492AB;margin-top:2px">The exceptions the engine couldn't clear on its own.</div>
+
+            <!-- tabs -->
+            <div style="display:flex;gap:4px;margin-top:18px;border-bottom:1px solid #E7ECF4">
+              <sc-for list="{{ queueTabs }}" as="t" hint-placeholder-count="5">
+                <button onClick="{{ t.onClick }}" style="{{ t.style }}">
+                  <span>{{ t.label }}</span>
+                  <span style="{{ t.badge }}">{{ t.count }}</span>
+                </button>
+              </sc-for>
+            </div>
+
+            <!-- controls -->
+            <div style="display:flex;align-items:center;gap:10px;margin:16px 0">
+              <span style="font-size:12.5px;color:#8492AB;font-weight:600">Filter</span>
+              <sc-for list="{{ tierFilters }}" as="f" hint-placeholder-count="4">
+                <button onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</button>
+              </sc-for>
+              <div style="flex:1"></div>
+              <button onClick="{{ onToggleSort }}" style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#5A6B85;border:1px solid #E7ECF4;background:#fff;border-radius:9px;padding:8px 12px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"></path></svg>
+                Sort: {{ sortLabel }}
+              </button>
+              <span style="font-size:12.5px;color:#8492AB">{{ resultsLabel }}</span>
+            </div>
+
+            <!-- rows -->
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ queueRows }}" as="r" hint-placeholder-count="4">
+                <div onClick="{{ r.onOpen }}" style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 2px 10px rgba(20,40,80,.04);padding:16px 18px;cursor:pointer;transition:border-color .12s,box-shadow .12s" onmouseover="this.style.borderColor='#C9D8F7';this.style.boxShadow='0 6px 20px rgba(43,108,246,.10)'" onmouseout="this.style.borderColor='#E7ECF4';this.style.boxShadow='0 2px 10px rgba(20,40,80,.04)'">
+                  <div style="display:flex;align-items:flex-start;gap:16px">
+                    <div style="{{ r.scoreWrap }}">
+                      <div style="font-size:20px;font-weight:800;line-height:1">{{ r.riskScore }}</div>
+                      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.7">risk</div>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                      <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+                        <span style="font-size:15.5px;font-weight:700;color:#16223D">{{ r.name }}</span>
+                        <span style="font-family:'Roboto Mono',monospace;font-size:11px;color:#A9B4C7">{{ r.id }}</span>
+                        <span style="{{ r.tierBadge }}">{{ r.tierLabel }}</span>
+                        <span style="font-size:12px;color:#8492AB">· {{ r.category }}</span>
+                      </div>
+                      <div style="font-size:13.5px;color:#41506B;line-height:1.5;margin-top:7px;max-width:760px">{{ r.tldr }}</div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+                        <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="2">
+                          <span style="{{ c.style }}">{{ c.label }}</span>
+                        </sc-for>
+                        <sc-if value="{{ r.newInfo }}" hint-placeholder-val="{{ false }}">
+                          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#0E9F6E;background:#E3F6EE;border-radius:7px;padding:4px 9px"><span style="width:6px;height:6px;border-radius:50%;background:#0E9F6E"></span>New info</span>
+                        </sc-if>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none">
+                      <span style="{{ r.statusPill }}">{{ r.statusLabel }}</span>
+                      <span style="font-size:11.5px;color:#A9B4C7;white-space:nowrap">{{ r.timeLabel }}</span>
+                      <button onClick="{{ r.onOpen }}" style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#2B6CF6;background:#EAF1FE;border:none;border-radius:9px;padding:8px 13px">Open case <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="text-align:center;padding:60px 20px;color:#8492AB">
+                  <div style="font-size:15px;font-weight:700;color:#5A6B85;margin-bottom:4px">Nothing here</div>
+                  <div style="font-size:13px">No merchants in this queue right now.</div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ CASE VIEW ============ -->
+      <sc-if value="{{ isCase }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;display:flex;min-height:0">
+          <!-- DOSSIER -->
+          <div data-scroll="dossier" style="flex:1;overflow:auto;min-width:0;padding:18px 24px 60px">
+            <button onClick="{{ onBackQueue }}" style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#8492AB;border:none;background:none;padding:0;margin-bottom:12px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>Back to {{ caseBackLabel }}</button>
+
+            <!-- header -->
+            <div style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);padding:20px 22px">
+              <div style="display:flex;align-items:flex-start;gap:16px">
+                <div style="{{ caseScoreWrap }}">
+                  <div style="font-size:26px;font-weight:800;line-height:1">{{ caseScore }}</div>
+                  <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.75">risk</div>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <span style="font-size:21px;font-weight:800;color:#16223D;letter-spacing:-.01em">{{ caseName }}</span>
+                    <span style="{{ caseTierBadge }}">{{ caseTierLabel }}</span>
+                    <span style="{{ caseStatusPill }}">{{ caseStatusLabel }}</span>
+                  </div>
+                  <div style="font-size:13px;color:#8492AB;margin-top:5px;font-family:'Roboto Mono',monospace">{{ caseId }} · {{ caseCategory }} · {{ caseCountry }}</div>
+                </div>
+              </div>
+
+              <sc-if value="{{ casePendingBanner }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:16px;display:flex;align-items:center;gap:12px;background:#EEEAFE;border:1px solid #DAD2FB;border-radius:11px;padding:12px 15px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D45F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                  <div style="flex:1;font-size:13px;color:#4A3A8A"><b>Pending second approval</b> — {{ casePendingText }}</div>
+                  <button onClick="{{ onFinalizeSecond }}" style="font-size:12.5px;font-weight:700;color:#fff;background:#6D45F5;border:none;border-radius:9px;padding:9px 14px">Finalize as supervisor</button>
+                </div>
+              </sc-if>
+
+              <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
+                <sc-for list="{{ caseActions }}" as="ac" hint-placeholder-count="3">
+                  <button onClick="{{ ac.onClick }}" style="{{ ac.style }}">{{ ac.icon }}<span>{{ ac.label }}</span></button>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- risk summary -->
+            <div data-card="risk" style="{{ card_risk }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D">Why flagged</div>
+                <span style="{{ recBadge }}">Engine rec: {{ recLabel }}</span>
+              </div>
+              <div style="font-size:14px;color:#41506B;line-height:1.6;margin-bottom:16px">{{ caseTldr }}</div>
+              <sc-for list="{{ reasonWeights }}" as="rw" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:11px">
+                  <span style="font-size:12.5px;font-weight:600;color:#41506B;width:200px;flex:none">{{ rw.label }}</span>
+                  <div style="flex:1;height:8px;background:#F0F3F8;border-radius:5px;overflow:hidden"><div style="{{ rw.bar }}"></div></div>
+                  <span style="{{ rw.pct }}">{{ rw.weight }}</span>
+                </div>
+              </sc-for>
+              <sc-if value="{{ reasonEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:13px;color:#1E9E48;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E9E48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>No active risk reasons — all checks clean.</div>
+              </sc-if>
+            </div>
+
+            <!-- two-up: identity + verdicts -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+              <div data-card="identity" style="{{ card_identity }}">
+                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D;margin-bottom:14px">Identity</div>
+                <sc-for list="{{ identityRows }}" as="ir" hint-placeholder-count="4">
+                  <div style="display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #F3F5FA">
+                    <span style="font-size:12.5px;color:#8492AB;flex:none">{{ ir.label }}</span>
+                    <span style="font-size:12.5px;color:#16223D;font-weight:600;text-align:right">{{ ir.value }}</span>
+                  </div>
+                </sc-for>
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB;margin:14px 0 8px">Ultimate beneficial owners</div>
+                <sc-for list="{{ uboRows }}" as="u" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:10px;padding:7px 0">
+                    <div style="width:30px;height:30px;border-radius:50%;background:#EEF2F8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5A6B85;flex:none">{{ u.initials }}</div>
+                    <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:#16223D">{{ u.name }}</div><div style="font-size:11.5px;color:#8492AB">{{ u.pct }} ownership</div></div>
+                    <span style="{{ u.badge }}">{{ u.idStatus }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div data-card="verdicts" style="{{ card_verdicts }}">
+                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D;margin-bottom:14px">Verification verdicts</div>
+                <sc-for list="{{ verdictRows }}" as="v" hint-placeholder-count="4">
+                  <div style="{{ v.row }}">
+                    <span style="{{ v.icon }}">{{ v.mark }}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:13px;font-weight:600;color:#16223D">{{ v.label }}</div>
+                      <div style="font-size:11.5px;color:#8492AB">{{ v.source }}</div>
+                      <sc-if value="{{ v.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#C04646;margin-top:2px">{{ v.note }}</div></sc-if>
+                    </div>
+                    <span style="{{ v.tag }}">{{ v.result }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Forter signals -->
+            <div data-card="signals" style="{{ card_signals }}">
+              <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D;margin-bottom:6px">Forter network signals</div>
+              <div style="font-size:12.5px;color:#8492AB;margin-bottom:12px">Cross-network intelligence the bought verdicts can't see.</div>
+              <sc-for list="{{ signalRows }}" as="s" hint-placeholder-count="4">
+                <div style="{{ s.row }}">
+                  <span style="{{ s.dot }}"></span>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;color:#16223D">{{ s.label }}</span><span style="{{ s.sev }}">{{ s.sevLabel }}</span></div>
+                    <div style="font-size:12.5px;color:#5A6B85;line-height:1.5;margin-top:3px">{{ s.detail }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <!-- entity graph -->
+            <div data-card="graph" style="{{ card_graph }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D">Entity &amp; network graph</div>
+                <span style="font-size:11.5px;color:#8492AB;display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#E5484D"></span>prior-fraud node · click any node</span>
+              </div>
+              <div style="display:flex;gap:14px;align-items:stretch;margin-top:10px">
+                <div style="flex:1;background:#FAFBFE;border:1px solid #EEF1F7;border-radius:12px;overflow:hidden">
+                  <svg viewBox="0 0 520 350" style="width:100%;height:300px;display:block">
+                    <sc-for list="{{ graphEdges }}" as="e" hint-placeholder-count="5">
+                      <g>
+                        <line x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" stroke="{{ e.stroke }}" stroke-width="{{ e.w }}" stroke-dasharray="{{ e.dash }}"></line>
+                        <text x="{{ e.mx }}" y="{{ e.my }}" text-anchor="middle" style="font-size:9px;font-weight:600;font-family:'Plus Jakarta Sans'" fill="{{ e.labelFill }}">{{ e.label }}</text>
+                      </g>
+                    </sc-for>
+                    <sc-for list="{{ graphNodes }}" as="n" hint-placeholder-count="5">
+                      <g onClick="{{ n.onClick }}" style="cursor:pointer">
+                        <circle cx="{{ n.cx }}" cy="{{ n.cy }}" r="{{ n.rOuter }}" fill="{{ n.ring }}"></circle>
+                        <circle cx="{{ n.cx }}" cy="{{ n.cy }}" r="22" fill="{{ n.fill }}" stroke="{{ n.stroke }}" stroke-width="{{ n.sw }}"></circle>
+                        <text x="{{ n.cx }}" y="{{ n.glyphY }}" text-anchor="middle" style="font-size:13px;font-weight:800;font-family:'Plus Jakarta Sans'" fill="{{ n.glyphFill }}">{{ n.glyph }}</text>
+                        <text x="{{ n.cx }}" y="{{ n.labelY }}" text-anchor="middle" style="font-size:9.5px;font-weight:700;font-family:'Plus Jakarta Sans'" fill="{{ n.labelFill }}">{{ n.label }}</text>
+                      </g>
+                    </sc-for>
+                  </svg>
+                </div>
+                <div style="width:210px;flex:none;background:#FAFBFE;border:1px solid #EEF1F7;border-radius:12px;padding:14px">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB">{{ graphSelType }}</div>
+                  <div style="font-size:14px;font-weight:700;color:#16223D;margin-top:4px;line-height:1.3">{{ graphSelTitle }}</div>
+                  <sc-if value="{{ graphSelFraud }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#E5484D;background:#FDECEC;border-radius:7px;padding:4px 9px;margin-top:8px">⚠ Prior fraud</div>
+                  </sc-if>
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#A9B4C7;margin:12px 0 6px">Linked to</div>
+                  <sc-for list="{{ graphSelLinks }}" as="gl" hint-placeholder-count="2">
+                    <button onClick="{{ gl.onClick }}" style="display:flex;width:100%;align-items:center;gap:8px;padding:7px 0;border:none;background:none;text-align:left;border-bottom:1px solid #F0F3F8">
+                      <span style="{{ gl.dot }}"></span>
+                      <span style="flex:1;min-width:0"><span style="font-size:12px;font-weight:600;color:#16223D;display:block">{{ gl.label }}</span><span style="font-size:11px;color:#8492AB">{{ gl.relation }}</span></span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <!-- RFI panel -->
+            <sc-if value="{{ caseHasRfi }}" hint-placeholder-val="{{ false }}">
+              <div data-card="rfi" style="{{ card_rfi }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                  <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D">Request for information</div>
+                  <span style="{{ rfiStatePill }}">{{ rfiStateLabel }}</span>
+                </div>
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#8492AB;margin-bottom:7px">Requested {{ rfiSentAt }}</div>
+                <sc-for list="{{ rfiRequestedItems }}" as="ri" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px;color:#41506B"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8492AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>{{ ri }}</div>
+                </sc-for>
+                <sc-if value="{{ rfiHasResponse }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:12px;background:#E3F6EE;border:1px solid #C7ECD8;border-radius:11px;padding:13px 15px">
+                    <div style="font-size:12px;font-weight:700;color:#0E9F6E;display:flex;align-items:center;gap:7px;margin-bottom:6px"><span style="width:7px;height:7px;border-radius:50%;background:#0E9F6E"></span>Merchant responded {{ rfiRespondedAt }}</div>
+                    <div style="font-size:13px;color:#3C5C4C;line-height:1.5">{{ rfiResponseNote }}</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+                      <sc-for list="{{ rfiAttachments }}" as="at" hint-placeholder-count="2">
+                        <span style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#0E7A55;background:#fff;border:1px solid #C7ECD8;border-radius:7px;padding:5px 9px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 16.2a2 2 0 0 1-2.83-2.83l8.49-8.49"></path></svg>{{ at }}</span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ rfiAwaiting }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:9px;margin-top:13px">
+                    <button onClick="{{ onSimulateResponse }}" style="font-size:12.5px;font-weight:700;color:#fff;background:#2B6CF6;border:none;border-radius:9px;padding:9px 14px">Simulate merchant response</button>
+                    <button onClick="{{ onNudge }}" style="font-size:12.5px;font-weight:700;color:#5A6B85;background:#fff;border:1px solid #E7ECF4;border-radius:9px;padding:9px 14px">Send reminder</button>
+                    <button onClick="{{ onCancelRfi }}" style="font-size:12.5px;font-weight:700;color:#C04646;background:#fff;border:1px solid #F3D6D6;border-radius:9px;padding:9px 14px">Cancel RFI</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <!-- history -->
+            <div data-card="history" style="{{ card_history }}">
+              <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#16223D;margin-bottom:14px">History &amp; audit trail</div>
+              <sc-for list="{{ historyRows }}" as="h" hint-placeholder-count="4">
+                <div style="display:flex;gap:13px;align-items:flex-start;padding-bottom:14px">
+                  <div style="display:flex;flex-direction:column;align-items:center;flex:none"><span style="{{ h.dot }}"></span><span style="{{ h.line }}"></span></div>
+                  <div style="flex:1;padding-top:-2px"><div style="font-size:13px;color:#16223D;font-weight:600;line-height:1.4">{{ h.label }}</div><div style="font-size:11.5px;color:#A9B4C7;margin-top:1px">{{ h.when }}</div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+        </div>
+      </sc-if>
+
+      <!-- ============ MONITORING ============ -->
+      <sc-if value="{{ isMonitoring }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;overflow:auto;padding:26px 30px 60px">
+          <div style="max-width:1000px;margin:0 auto">
+            <div style="font-size:22px;font-weight:800;color:#16223D;letter-spacing:-.02em">Monitoring</div>
+            <div style="font-size:13.5px;color:#8492AB;margin-top:2px">Perpetual re-scoring of approved merchants. Alerts surface drift after onboarding.</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+              <sc-for list="{{ monitorRows }}" as="mr" hint-placeholder-count="3">
+                <div onClick="{{ mr.onClick }}" style="background:#fff;border:1px solid #E7ECF4;border-radius:13px;box-shadow:0 2px 10px rgba(20,40,80,.04);padding:16px 18px;cursor:pointer;display:flex;align-items:center;gap:15px" onmouseover="this.style.borderColor='#C9D8F7'" onmouseout="this.style.borderColor='#E7ECF4'">
+                  <span style="{{ mr.dot }}"></span>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:9px"><span style="font-size:15px;font-weight:700;color:#16223D">{{ mr.name }}</span><span style="{{ mr.sev }}">{{ mr.sevLabel }}</span></div>
+                    <div style="font-size:13px;color:#5A6B85;margin-top:3px">{{ mr.text }}</div>
+                  </div>
+                  <span style="font-size:11.5px;color:#A9B4C7;white-space:nowrap">{{ mr.when }}</span>
+                  <button onClick="{{ mr.onClick }}" style="font-size:12.5px;font-weight:700;color:#2B6CF6;background:#EAF1FE;border:none;border-radius:9px;padding:8px 13px">Open case</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ monitorEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="text-align:center;padding:50px;color:#8492AB;font-size:13px">No active monitoring alerts.</div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ POLICIES ============ -->
+      <sc-if value="{{ isPolicies }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;overflow:auto;padding:26px 30px 60px">
+          <div style="max-width:1000px;margin:0 auto">
+            <div style="font-size:22px;font-weight:800;color:#16223D;letter-spacing:-.02em">Policies</div>
+            <div style="font-size:13.5px;color:#8492AB;margin-top:2px">Decisioning rules per risk tier and geography. Simulate before publish.</div>
+            <div style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);margin-top:20px;overflow:hidden">
+              <div style="display:grid;grid-template-columns:1fr 1.2fr 1.4fr 1fr 1fr 0.8fr;padding:13px 18px;background:#F6F8FC;border-bottom:1px solid #EEF1F7;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB">
+                <span>Tier</span><span>Geography</span><span>Auto-action</span><span>Threshold</span><span>Four-eyes</span><span>Rules</span>
+              </div>
+              <sc-for list="{{ policyRows }}" as="p" hint-placeholder-count="5">
+                <div style="display:grid;grid-template-columns:1fr 1.2fr 1.4fr 1fr 1fr 0.8fr;padding:14px 18px;border-bottom:1px solid #F3F5FA;align-items:center;font-size:13px;color:#41506B">
+                  <span><span style="{{ p.tierBadge }}">{{ p.tier }}</span></span>
+                  <span>{{ p.geo }}</span>
+                  <span style="{{ p.actionStyle }}">{{ p.autoAction }}</span>
+                  <span style="font-family:'Roboto Mono',monospace;font-size:12px;color:#16223D">{{ p.threshold }}</span>
+                  <span>{{ p.fourEyes }}</span>
+                  <span style="color:#8492AB">{{ p.rules }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);margin-top:16px;padding:20px 22px;display:flex;align-items:center;gap:16px">
+              <div style="width:44px;height:44px;border-radius:11px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B6CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg></div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:700;color:#16223D">Policy Builder — simulate before publish</div><div style="font-size:12.5px;color:#8492AB;margin-top:2px">Test rule changes against the last 90 days of merchant traffic before they go live. No destructive edits in this prototype.</div></div>
+              <button onClick="{{ onPolicyToast }}" style="font-size:12.5px;font-weight:700;color:#2B6CF6;background:#fff;border:1px solid #C9D8F7;border-radius:9px;padding:10px 15px">Open simulation</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ AUDIT ============ -->
+      <sc-if value="{{ isAudit }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;overflow:auto;padding:26px 30px 60px">
+          <div style="max-width:1000px;margin:0 auto">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between">
+              <div>
+                <div style="font-size:22px;font-weight:800;color:#16223D;letter-spacing:-.02em">Audit &amp; Reporting</div>
+                <div style="font-size:13.5px;color:#8492AB;margin-top:2px">Immutable log of every decision and state change.</div>
+              </div>
+              <button onClick="{{ onExportAudit }}" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#fff;background:#2B6CF6;border:none;border-radius:10px;padding:11px 16px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export (INFORM)</button>
+            </div>
+            <div style="background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);margin-top:20px;overflow:hidden">
+              <div style="display:grid;grid-template-columns:0.7fr 1.4fr 1.1fr 1.6fr 0.8fr;padding:13px 18px;background:#F6F8FC;border-bottom:1px solid #EEF1F7;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB">
+                <span>When</span><span>Action</span><span>Merchant</span><span>Reason</span><span>Actor</span>
+              </div>
+              <sc-for list="{{ auditRows }}" as="al" hint-placeholder-count="6">
+                <div style="display:grid;grid-template-columns:0.7fr 1.4fr 1.1fr 1.6fr 0.8fr;padding:13px 18px;border-bottom:1px solid #F3F5FA;align-items:center;font-size:12.5px;color:#41506B">
+                  <span style="color:#A9B4C7;font-size:11.5px">{{ al.when }}</span>
+                  <span><span style="{{ al.tag }}">{{ al.action }}</span></span>
+                  <span style="font-weight:600;color:#16223D">{{ al.merchant }}</span>
+                  <span style="color:#5A6B85">{{ al.reason }}</span>
+                  <span style="color:#8492AB">{{ al.actor }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </main>
+
+    <!-- ================= GLOBAL PRISM RAIL ================= -->
+    <aside style="{{ prismOuterStyle }}">
+      <sc-if value="{{ prismCollapsed }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ onTogglePrism }}" title="Open Prism" style="width:100%;flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:18px;cursor:pointer">
+          <span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#2B6CF6,#7A5AF8);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.8L19 9l-4.1 1.2L12 15l-1.9-4.8L6 9l5.1-1.2z"></path><path d="M19 15l.9 2.3L22 18l-2.1.6L19 21l-.9-2.4L16 18l2.1-.7z"></path></svg></span>
+          <span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:700;color:#8492AB;letter-spacing:.1em;text-transform:uppercase">Prism for KYB</span>
+          <span style="width:8px;height:8px;border-radius:50%;background:#0E9F6E"></span>
+        </button>
+      </sc-if>
+      <sc-if value="{{ prismOpen }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+          <div style="padding:15px 16px 15px 18px;border-bottom:1px solid #EEF1F7;display:flex;align-items:center;gap:11px">
+            <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#2B6CF6,#7A5AF8);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.8L19 9l-4.1 1.2L12 15l-1.9-4.8L6 9l5.1-1.2z"></path><path d="M19 15l.9 2.3L22 18l-2.1.6L19 21l-.9-2.4L16 18l2.1-.7z"></path></svg></div>
+            <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;color:#16223D">Prism for KYB</div><div style="font-size:11px;color:#8492AB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ prismSubtitle }}</div></div>
+            <span style="font-size:10.5px;font-weight:700;color:#0E9F6E;background:#E3F6EE;border-radius:6px;padding:3px 8px;display:flex;align-items:center;gap:5px;flex:none"><span style="width:6px;height:6px;border-radius:50%;background:#0E9F6E"></span>Live</span>
+            <button onClick="{{ onTogglePrism }}" title="Collapse" style="width:28px;height:28px;border-radius:8px;border:1px solid #E7ECF4;background:#fff;display:flex;align-items:center;justify-content:center;color:#8492AB;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"></path></svg></button>
+          </div>
+
+          <div data-scroll="chat" style="flex:1;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ chatMessages }}" as="cm" hint-placeholder-count="1">
+              <div style="{{ cm.rowStyle }}">
+                <div>
+                  <sc-for list="{{ cm.segs }}" as="sg" hint-placeholder-count="1">
+                    <span onClick="{{ sg.onClick }}" style="{{ sg.style }}">{{ sg.t }}</span>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ cm.hasAction }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ cm.actionOnClick }}" style="margin-top:10px;font-size:12.5px;font-weight:700;color:#fff;background:#2B6CF6;border:none;border-radius:9px;padding:8px 13px;cursor:pointer">{{ cm.actionLabel }}</button>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ thinking }}" hint-placeholder-val="{{ false }}">
+              <div style="align-self:flex-start;display:flex;align-items:center;gap:6px;background:#F4F7FC;border:1px solid #E7ECF4;border-radius:13px;padding:11px 14px">
+                <span style="width:7px;height:7px;border-radius:50%;background:#2B6CF6;animation:vk-blink 1s infinite"></span>
+                <span style="width:7px;height:7px;border-radius:50%;background:#2B6CF6;animation:vk-blink 1s infinite .2s"></span>
+                <span style="width:7px;height:7px;border-radius:50%;background:#2B6CF6;animation:vk-blink 1s infinite .4s"></span>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="padding:12px 16px 16px;border-top:1px solid #EEF1F7">
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">
+              <sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="3">
+                <button onClick="{{ sg.onClick }}" style="font-size:12px;font-weight:600;color:#2B6CF6;background:#EAF1FE;border:none;border-radius:9px;padding:7px 11px">{{ sg.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;border:1px solid #E7ECF4;border-radius:12px;padding:7px 7px 7px 13px;background:#F6F8FC">
+              <input value="{{ chatInput }}" onInput="{{ onChatInput }}" onKeyDown="{{ onChatKey }}" placeholder="{{ prismPlaceholder }}" style="flex:1;border:none;background:none;outline:none;font-size:13.5px;color:#16223D;padding:6px 0" />
+              <button onClick="{{ onChatSend }}" style="width:34px;height:34px;border-radius:9px;background:#2B6CF6;border:none;display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg></button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </aside>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRM MODAL ================= -->
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(20,32,56,.42);display:flex;align-items:center;justify-content:center;z-index:200;animation:vk-fadein .14s ease" onClick="{{ onCancelConfirm }}">
+      <div style="width:460px;max-width:92vw;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(15,27,45,.34);overflow:hidden;animation:vk-pop .18s ease" onClick="{{ stop }}">
+        <div style="padding:20px 22px 0">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="{{ confirmIconWrap }}">{{ confirmIcon }}</span>
+            <div style="font-size:17px;font-weight:800;color:#16223D">{{ confirmTitle }}</div>
+          </div>
+          <div style="font-size:13.5px;color:#5A6B85;line-height:1.55;margin-top:12px">{{ confirmBody }}</div>
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB;margin:16px 0 6px">Reason (written to audit log)</div>
+          <textarea value="{{ confirmReason }}" onInput="{{ onConfirmReason }}" style="width:100%;min-height:64px;border:1px solid #E7ECF4;border-radius:10px;padding:10px 12px;font-size:13px;color:#16223D;font-family:inherit;resize:vertical;outline:none;background:#F6F8FC"></textarea>
+          <sc-if value="{{ confirmFourEyes }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:9px;background:#EEEAFE;border:1px solid #DAD2FB;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12px;color:#4A3A8A"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6D45F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s8-4.5 8-10.5V5l-8-3-8 3v5.5C4 16.5 12 21 12 21z"></path></svg>Four-eyes is on — this high-tier decision routes to a second approver.</div>
+          </sc-if>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding:18px 22px;background:#FAFBFE;margin-top:18px;border-top:1px solid #EEF1F7">
+          <button onClick="{{ onCancelConfirm }}" style="font-size:13px;font-weight:700;color:#5A6B85;background:#fff;border:1px solid #E7ECF4;border-radius:10px;padding:10px 18px">Cancel</button>
+          <button onClick="{{ onConfirmDecision }}" style="{{ confirmCtaStyle }}">{{ confirmCta }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= RFI MODAL ================= -->
+  <sc-if value="{{ rfiOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(20,32,56,.42);display:flex;align-items:center;justify-content:center;z-index:200;animation:vk-fadein .14s ease" onClick="{{ onCancelRfiModal }}">
+      <div style="width:560px;max-width:94vw;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(15,27,45,.34);overflow:hidden;animation:vk-pop .18s ease" onClick="{{ stop }}">
+        <div style="padding:20px 22px;border-bottom:1px solid #EEF1F7;display:flex;align-items:center;gap:12px">
+          <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#2B6CF6,#7A5AF8);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"></path></svg></div>
+          <div style="flex:1"><div style="font-size:16px;font-weight:800;color:#16223D">Request for information</div><div style="font-size:12px;color:#8492AB">{{ rfiModalMerchant }} · drafted by Prism, edit before sending</div></div>
+        </div>
+        <div style="padding:18px 22px">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB;margin-bottom:8px">Template</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px">
+            <sc-for list="{{ rfiTemplateChips }}" as="tc" hint-placeholder-count="5">
+              <button onClick="{{ tc.onClick }}" style="{{ tc.style }}">{{ tc.label }}</button>
+            </sc-for>
+          </div>
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8492AB;margin-bottom:8px">Message to merchant</div>
+          <textarea value="{{ rfiModalMessage }}" onInput="{{ onRfiMessageInput }}" style="width:100%;min-height:110px;border:1px solid #E7ECF4;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#16223D;font-family:inherit;line-height:1.55;resize:vertical;outline:none;background:#F6F8FC"></textarea>
+          <div style="font-size:11.5px;color:#A9B4C7;margin-top:8px">A response link is generated for the merchant portal (stubbed in this prototype).</div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding:16px 22px;background:#FAFBFE;border-top:1px solid #EEF1F7">
+          <button onClick="{{ onCancelRfiModal }}" style="font-size:13px;font-weight:700;color:#5A6B85;background:#fff;border:1px solid #E7ECF4;border-radius:10px;padding:10px 18px">Cancel</button>
+          <button onClick="{{ onSendRfi }}" style="font-size:13px;font-weight:700;color:#fff;background:#2B6CF6;border:none;border-radius:10px;padding:10px 20px">Send RFI</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= TOAST ================= -->
+  <sc-if value="{{ toastShow }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:300;background:#16223D;color:#fff;border-radius:12px;padding:13px 20px;box-shadow:0 16px 44px rgba(15,27,45,.32);display:flex;align-items:center;gap:11px;font-size:13.5px;font-weight:600;animation:vk-fadeup .2s ease">
+      <span style="width:22px;height:22px;border-radius:50%;background:#2BA84A;display:flex;align-items:center;justify-content:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>
+      {{ toastText }}
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = {
+    db: null, view: 'portfolio', queueTab: 'flagged',
+    sortBy: 'risk', filterTier: 'all',
+    openId: null, statuses: {}, extra: {},
+    chats: {}, thinking: null, highlight: null,
+    graphSel: {}, confirm: null, rfiModal: null,
+    toast: null, fourEyes: false, audit: [],
+    notifOpen: false, search: '',
+    navCollapsed: true, prismCollapsed: false,
+  };
+
+  // ---------- constants ----------
+  TIER = {
+    high:   { label: 'High',   color: '#E5484D', bg: '#FDECEC' },
+    medium: { label: 'Medium', color: '#E8910C', bg: '#FDF2E0' },
+    low:    { label: 'Low',    color: '#1E9E48', bg: '#E7F6EC' },
+  };
+  STM = {
+    flagged:         { label: 'Needs Review',         color: '#E8910C', bg: '#FDF2E0' },
+    'pending-second':{ label: 'Pending 2nd Approval', color: '#6D45F5', bg: '#EEEAFE' },
+    'rfi-sent':      { label: 'Awaiting Info',         color: '#2B6CF6', bg: '#EAF1FE' },
+    'rfi-responded': { label: 'Ready to Decide',       color: '#0E9F6E', bg: '#E3F6EE' },
+    declined:        { label: 'Declined',              color: '#E5484D', bg: '#FDECEC' },
+    approved:        { label: 'Approved',              color: '#1E9E48', bg: '#E7F6EC' },
+  };
+  TABS = [
+    { key: 'flagged',       label: 'Needs Review' },
+    { key: 'rfi-sent',      label: 'Awaiting Info' },
+    { key: 'rfi-responded', label: 'Ready to Decide' },
+    { key: 'declined',      label: 'Declined / Appeals' },
+    { key: 'approved',      label: 'Approved' },
+  ];
+  RFI_TEMPLATES = {
+    'Proof of address':  'To complete verification, please provide a utility bill or bank statement dated within 90 days showing the registered business address.',
+    'Bank statement':    'Please provide a recent bank statement (last 90 days) showing the registered business name as the account holder.',
+    'UBO government ID': 'Please provide a government-issued photo ID for any beneficial owner holding 25% or more of the entity.',
+    'Business license':  'Please upload a current business license or registration certificate for the operating entity.',
+    'Other (free-form)': '',
+  };
+
+  componentDidMount() {
+    import('./kyb-data.js').then(({ DATA }) => {
+      const audit = [];
+      DATA.MERCHANTS.forEach(m => {
+        if (m.decision) audit.push({ when: m.decision.when, actor: m.decision.actor, action: m.decision.action, merchant: m.name, id: m.id, reason: m.decision.reason, tier: m.riskTier });
+      });
+      this.setState({ db: DATA, audit });
+      this.seedGlobal();
+    }).catch(e => console.error('KYB data load failed', e));
+  }
+
+  // ---------- helpers ----------
+  M() { return this.state.db ? this.state.db.MERCHANTS : []; }
+  byId(id) { return this.M().find(x => x.id === id); }
+  statusOf(m) { return this.state.statuses[m.id] || m.status; }
+  ext(m) { return this.state.extra[m.id] || {}; }
+  tabOf(status) { return status === 'pending-second' ? 'flagged' : status; }
+  initials(name) { return name.split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
+  countTab(key) { return this.M().filter(m => this.tabOf(this.statusOf(m)) === key).length; }
+
+  nav(view) { this.setState({ view, notifOpen: false, search: '' }); }
+  openCase(id) {
+    this.setState({ view: 'case', openId: id, graphSel: { ...this.state.graphSel, [id]: this.state.graphSel[id] || 'm' }, notifOpen: false, search: '' });
+    if (!this.state.chats[id]) {
+      this.setState({ chats: { ...this.state.chats, [id]: { messages: [], input: '' } }, thinking: id });
+      const m = this.byId(id);
+      setTimeout(() => {
+        this.pushMsg(id, { role: 'assistant', segs: m.copilot.opening, action: null });
+        this.setState({ thinking: null });
+        this.scrollChat();
+      }, 780);
+    }
+  }
+
+  pushMsg(id, msg) {
+    this.setState(s => {
+      const c = s.chats[id] || { messages: [], input: '' };
+      return { chats: { ...s.chats, [id]: { ...c, messages: [...c.messages, msg] } } };
+    });
+  }
+  scrollChat() { setTimeout(() => { const el = document.querySelector('[data-scroll="chat"]'); if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }, 40); }
+
+  // ---------- nav / prism toggles ----------
+  toggleNav = () => this.setState({ navCollapsed: !this.state.navCollapsed });
+  togglePrism = () => this.setState({ prismCollapsed: !this.state.prismCollapsed });
+  chatContextId() { return (this.state.view === 'case' && this.state.openId) ? this.state.openId : '__global'; }
+
+  // ---------- copilot ----------
+  setChatInput = (e) => { const id = this.chatContextId(); const v = e.target.value; this.setState(s => ({ chats: { ...s.chats, [id]: { ...(s.chats[id] || { messages: [] }), input: v } } })); };
+  chatKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); this.sendChat(); } };
+  sendChat = () => { const id = this.chatContextId(); const c = this.state.chats[id]; const txt = (c && c.input || '').trim(); if (txt) this.runPrompt(id, txt); };
+
+  seedGlobal() {
+    if (this.state.chats['__global']) return;
+    this.setState({ chats: { ...this.state.chats, '__global': { messages: [], input: '' } }, thinking: this.chatContextId() === '__global' ? '__global' : this.state.thinking });
+    setTimeout(() => {
+      this.pushMsg('__global', { role: 'assistant', segs: this.buildGlobalOpening(), action: null });
+      this.setState(s => s.thinking === '__global' ? { thinking: null } : {});
+      this.scrollChat();
+    }, 820);
+  }
+
+  buildGlobalOpening() {
+    const TIER = this.TIER;
+    const needs = this.M().filter(m => this.tabOf(this.statusOf(m)) === 'flagged').sort((a, b) => b.riskScore - a.riskScore);
+    const ready = this.countTab('rfi-responded'), awaiting = this.countTab('rfi-sent');
+    const appeals = this.M().filter(m => this.statusOf(m) === 'declined').length;
+    const segs = [
+      { t: 'Morning, Amara — I triaged the queue overnight. ' },
+      { t: needs.length + ' merchant' + (needs.length === 1 ? '' : 's') + ' need a decision' },
+      { t: ". Here's the one-line rundown, highest risk first:\n\n" },
+    ];
+    needs.forEach(m => {
+      segs.push({ t: '●  ' });
+      segs.push({ t: m.name, open: m.id });
+      segs.push({ t: '  —  ' + TIER[m.riskTier].label + ' · ' + m.reasonCodes.map(r => r.label).join(', ') + '\n' });
+    });
+    if (!needs.length) segs.push({ t: 'Needs Review is clear — the engine has it covered.\n' });
+    segs.push({ t: '\nAlso on your plate: ' + ready + ' ready to decide, ' + awaiting + ' awaiting info, ' + appeals + ' appeal' + (appeals === 1 ? '' : 's') + '. ' });
+    if (needs.length) { segs.push({ t: "I'd start with " }); segs.push({ t: needs[0].name, open: needs[0].id }); segs.push({ t: '.' }); }
+    return segs;
+  }
+
+  resolveGlobal(text) {
+    const t = text.toLowerCase(); const TIER = this.TIER;
+    const list = (status, intro, empty) => {
+      const ms = this.M().filter(m => this.tabOf(this.statusOf(m)) === status).sort((a, b) => b.riskScore - a.riskScore);
+      if (!ms.length) return { segs: [{ t: empty }], action: null };
+      const segs = [{ t: intro + '\n\n' }];
+      ms.forEach(m => { segs.push({ t: '●  ' }); segs.push({ t: m.name, open: m.id }); segs.push({ t: '  —  ' + TIER[m.riskTier].label + ' · ' + m.reasonCodes.map(r => r.label).join(', ') + '\n' }); });
+      return { segs, action: null };
+    };
+    if (/awaiting|rfi|info/.test(t)) return list('rfi-sent', 'Awaiting merchant response:', 'Nothing awaiting info right now.');
+    if (/ready|decide|respond/.test(t)) return list('rfi-responded', 'Responded — ready for your decision:', 'Nothing ready to decide right now.');
+    if (/appeal|declin/.test(t)) return list('declined', 'Declined merchants (appealable):', 'No declined cases on file.');
+    if (/highest|top|priorit|first|start|worst|risk/.test(t)) {
+      const ms = this.M().filter(m => this.tabOf(this.statusOf(m)) === 'flagged').sort((a, b) => b.riskScore - a.riskScore);
+      if (!ms.length) return { segs: [{ t: 'Needs Review is empty — nothing to prioritize.' }], action: null };
+      const m = ms[0];
+      return { segs: [{ t: 'Your highest-risk open case is ' }, { t: m.name, open: m.id }, { t: ' at score ' + m.riskScore + ' (' + TIER[m.riskTier].label + '). ' + m.tldr + ' ' }, { t: 'Open it', open: m.id }, { t: ' to investigate.' }], action: null };
+    }
+    if (/summar|rundown|review|cases|queue|triage|overview/.test(t)) return { segs: this.buildGlobalOpening(), action: null };
+    return { segs: [{ t: "I can summarize the cases that need review, surface the highest-risk merchant, or list what's awaiting info, ready to decide, or under appeal. Pick any merchant and I'll open the full investigation." }], action: null };
+  }
+
+  buildChatMessages(messages) {
+    const citeStyle = 'color:#2B6CF6;cursor:pointer;border-bottom:1.5px dashed #9BBDFB;font-weight:600;white-space:pre-wrap';
+    const linkStyle = 'color:#2B6CF6;cursor:pointer;font-weight:700;white-space:pre-wrap';
+    const actLabels = { rfi: 'Open RFI draft', approve: 'Approve merchant', reopen: 'Reopen case', reflag: 'Re-flag for review' };
+    const actId = this.state.openId;
+    const actFns = { rfi: () => this.openRfi(actId), approve: () => this.askDecision('approve'), reopen: () => this.askDecision('reopen'), reflag: () => this.askDecision('reflag') };
+    return messages.map((msg, i) => {
+      const isUser = msg.role === 'user';
+      const segs = msg.segs.map((sg) => {
+        if (!isUser && sg.open) return { t: sg.t, onClick: () => this.openCase(sg.open), style: linkStyle };
+        if (!isUser && sg.cite) return { t: sg.t, onClick: () => this.citeClick(sg.cite), style: citeStyle };
+        return { t: sg.t, onClick: undefined, style: 'white-space:pre-wrap' };
+      });
+      const hasAction = !isUser && !!msg.action && !!actLabels[msg.action];
+      return {
+        key: i, segs, hasAction,
+        actionLabel: hasAction ? actLabels[msg.action] : '', actionOnClick: hasAction ? actFns[msg.action] : undefined,
+        rowStyle: isUser
+          ? 'align-self:flex-end;max-width:84%;background:#2B6CF6;color:#fff;border-radius:14px 14px 4px 14px;padding:11px 14px;font-size:13.5px;line-height:1.5'
+          : 'align-self:flex-start;max-width:90%;background:#F4F7FC;border:1px solid #E7ECF4;color:#2C3A4A;border-radius:14px 14px 14px 4px;padding:12px 15px;font-size:13.5px;line-height:1.6',
+      };
+    });
+  }
+
+  prismVM() {
+    const id = this.chatContextId();
+    const chat = this.state.chats[id] || { messages: [], input: '' };
+    let suggestions, subtitle, placeholder;
+    if (id === '__global') {
+      suggestions = ['Summarize cases to review', 'Highest-risk case', "What's awaiting info?", 'Anything ready to decide?'].map(s => ({ label: s, onClick: () => this.runPrompt('__global', s) }));
+      subtitle = 'Queue triage & investigation'; placeholder = 'Ask about your queue…';
+    } else {
+      const m = this.byId(id);
+      suggestions = (m.copilot.suggestions || []).map(s => ({ label: s, onClick: () => this.runPrompt(id, s) }));
+      subtitle = 'Investigating ' + m.name; placeholder = 'Ask about this merchant…';
+    }
+    return {
+      chatMessages: this.buildChatMessages(chat.messages), thinking: this.state.thinking === id, suggestions,
+      chatInput: chat.input, onChatInput: this.setChatInput, onChatKey: this.chatKey, onChatSend: this.sendChat,
+      prismSubtitle: subtitle, prismPlaceholder: placeholder,
+    };
+  }
+
+  runPrompt(id, text) {
+    const m = this.byId(id);
+    this.setState(s => {
+      const c = s.chats[id] || { messages: [], input: '' };
+      return { chats: { ...s.chats, [id]: { ...c, messages: [...c.messages, { role: 'user', segs: [{ t: text }], action: null }], input: '' } }, thinking: id };
+    });
+    this.scrollChat();
+    const resp = id === '__global' ? this.resolveGlobal(text) : this.resolveAnswer(m, text);
+    setTimeout(() => {
+      this.pushMsg(id, { role: 'assistant', segs: resp.segs, action: resp.action });
+      this.setState({ thinking: null });
+      if (resp.action === 'graph') this.citeClick('graph');
+      this.scrollChat();
+    }, 720 + Math.random() * 260);
+  }
+
+  resolveAnswer(m, text) {
+    const t = text.toLowerCase();
+    if (/why.*(flag|review|here|risk)/.test(t) || t === 'why was this flagged?') return { segs: m.copilot.opening, action: null };
+    let best = null, bestScore = 0;
+    (m.copilot.qa || []).forEach(qa => {
+      const score = qa.match.reduce((s, k) => s + (t.includes(k) ? 1 : 0), 0);
+      if (score > bestScore) { bestScore = score; best = qa; }
+    });
+    if (best && bestScore > 0) return { segs: best.a, action: best.action || null };
+    const sugg = (m.copilot.suggestions || []).slice(0, 3).join('”, “');
+    return { segs: [{ t: 'I can investigate this merchant for you — try “' + sugg + '”, or ask about the device history, payout account, UBOs, or network links. Every answer cites its evidence in the dossier.' }], action: null };
+  }
+
+  // ---------- citations ----------
+  cardFor(anchor) {
+    if (anchor.indexOf('sig') === 0) return 'signals';
+    if (anchor.indexOf('verdict') === 0) return 'verdicts';
+    if (anchor === 'risk-summary') return 'risk';
+    if (anchor === 'identity') return 'identity';
+    if (anchor === 'graph') return 'graph';
+    if (anchor === 'history') return 'history';
+    if (anchor === 'rfi') return 'rfi';
+    return null;
+  }
+  citeClick = (anchor) => {
+    this.setState({ highlight: anchor });
+    const card = this.cardFor(anchor);
+    setTimeout(() => {
+      const sc = document.querySelector('[data-scroll="dossier"]');
+      const el = card && document.querySelector('[data-card="' + card + '"]');
+      if (sc && el) sc.scrollTo({ top: el.offsetTop - 14, behavior: 'smooth' });
+    }, 30);
+    clearTimeout(this._hiT);
+    this._hiT = setTimeout(() => this.setState({ highlight: null }), 2600);
+  };
+
+  // ---------- graph ----------
+  selectNode = (id, nodeId) => { this.setState({ graphSel: { ...this.state.graphSel, [id]: nodeId } }); };
+
+  // ---------- decisions / flows ----------
+  askDecision = (action) => {
+    const m = this.byId(this.state.openId);
+    if (action === 'request-info' || action === 'rerequest') { this.openRfi(m.id); return; }
+    const titles = { approve: 'Approve ' + m.name, decline: 'Decline ' + m.name, reopen: 'Reopen ' + m.name, reflag: 'Re-flag ' + m.name };
+    const bodies = {
+      approve: 'This merchant will be onboarded and moved to the Approved queue under standard monitoring.',
+      decline: 'This merchant will be blocked and moved to Declined. The decision is appealable by the merchant.',
+      reopen: 'This declined case returns to Needs Review carrying its appeal context for re-evaluation.',
+      reflag: 'This approved merchant returns to Needs Review with the monitoring alert attached.',
+    };
+    const reasons = {
+      approve: m.recommended && m.recommended.action === 'approve' ? 'RFI response resolves the open flag; no residual network risk.' : 'Reviewed evidence; risk acceptable to onboard.',
+      decline: 'Network recurrence / ring linkage outweighs clean identity checks.',
+      reopen: m.appeal ? m.appeal.note : 'Reopened for re-review.',
+      reflag: 'Monitoring alert: new payout link to a flagged seller.',
+    };
+    this.setState({ confirm: { action, id: m.id, title: titles[action], body: bodies[action], reason: reasons[action] || '' } });
+  };
+  cancelConfirm = () => this.setState({ confirm: null });
+  setConfirmReason = (e) => this.setState({ confirm: { ...this.state.confirm, reason: e.target.value } });
+
+  confirmDecision = () => {
+    const c = this.state.confirm; if (!c) return;
+    const m = this.byId(c.id); const reason = c.reason;
+    const statuses = { ...this.state.statuses };
+    const extra = { ...this.state.extra, [c.id]: { ...(this.state.extra[c.id] || {}) } };
+    const audit = [...this.state.audit];
+    const map = { approve: { st: 'approved', lbl: 'Approved', q: 'Approved' }, decline: { st: 'declined', lbl: 'Declined', q: 'Declined' }, reopen: { st: 'flagged', lbl: 'Reopened', q: 'Needs Review' }, reflag: { st: 'flagged', lbl: 'Re-flagged', q: 'Needs Review' } };
+    const r = map[c.action];
+    const gate = this.state.fourEyes && m.riskTier === 'high' && (c.action === 'approve' || c.action === 'decline');
+    let toast;
+    if (gate) {
+      statuses[c.id] = 'pending-second';
+      extra[c.id].pending = { action: c.action, label: r.lbl, status: r.st, reason };
+      audit.unshift({ when: 'just now', actor: 'You', action: 'Sent for 2nd approval (' + r.lbl + ')', merchant: m.name, id: m.id, reason, tier: m.riskTier });
+      toast = 'Routed to second approver — ' + m.name;
+    } else {
+      statuses[c.id] = r.st;
+      if (c.action === 'approve' || c.action === 'decline') extra[c.id].decision = { actor: 'You', action: r.lbl, reason, when: 'just now' };
+      if (c.action === 'reopen') { extra[c.id].appeal = m.appeal || { note: reason, filedAt: 'just now' }; extra[c.id].reopened = true; }
+      if (c.action === 'reflag') extra[c.id].reflagged = true;
+      audit.unshift({ when: 'just now', actor: 'You', action: r.lbl, merchant: m.name, id: m.id, reason, tier: m.riskTier });
+      toast = r.lbl + ' — ' + m.name + ' moved to ' + r.q;
+    }
+    this.setState({ statuses, extra, audit, confirm: null });
+    this.showToast(toast);
+    if (!gate && (c.action === 'reopen' || c.action === 'reflag')) this.reseedChat(c.id, c.action);
+  };
+
+  finalizeSecond = () => {
+    const id = this.state.openId; const m = this.byId(id); const p = this.ext(m).pending; if (!p) return;
+    const statuses = { ...this.state.statuses, [id]: p.status };
+    const extra = { ...this.state.extra, [id]: { ...(this.state.extra[id] || {}), decision: { actor: 'You + Supervisor', action: p.label, reason: p.reason, when: 'just now' }, pending: null } };
+    const audit = [{ when: 'just now', actor: 'Supervisor', action: p.label + ' (2nd approval)', merchant: m.name, id, reason: p.reason, tier: m.riskTier }, ...this.state.audit];
+    this.setState({ statuses, extra, audit });
+    this.showToast(p.label + ' finalized — ' + m.name);
+  };
+
+  reseedChat(id, action) {
+    const m = this.byId(id);
+    const segs = action === 'reopen'
+      ? [{ t: 'Case reopened. ' }, { t: 'The appeal claims ' }, { t: (m.appeal ? m.appeal.note.replace(/\.$/, '') : 'new context'), cite: 'history' }, { t: '. Re-evaluating: identity stays clean, but the ' }, { t: 'shared-payout link', cite: 'sig-network' }, { t: " is unaffected by that claim — I'd want documentary proof before moving off the original decision." }]
+      : [{ t: 'Re-flagged. The trigger was a ' }, { t: 'monitoring alert — a new payout account linking to a recently-flagged seller', cite: 'sig-network' }, { t: '. The original onboarding evidence still holds; this is fresh post-approval drift to assess.' }];
+    this.setState({ chats: { ...this.state.chats, [id]: { messages: [], input: '' } }, thinking: id });
+    setTimeout(() => { this.pushMsg(id, { role: 'assistant', segs, action: null }); this.setState({ thinking: null }); this.scrollChat(); }, 700);
+  }
+
+  // ---------- RFI ----------
+  openRfi = (id) => {
+    const m = this.byId(id);
+    const tmpl = (m.rfi && m.rfi.template) || 'Proof of address';
+    const msg = (m.rfi && m.rfi.message) || this.RFI_TEMPLATES[tmpl];
+    this.setState({ rfiModal: { id, template: tmpl, message: msg } });
+  };
+  cancelRfiModal = () => this.setState({ rfiModal: null });
+  pickTemplate = (tmpl) => { const msg = this.RFI_TEMPLATES[tmpl]; this.setState({ rfiModal: { ...this.state.rfiModal, template: tmpl, message: msg !== '' ? msg : this.state.rfiModal.message } }); };
+  setRfiMessage = (e) => this.setState({ rfiModal: { ...this.state.rfiModal, message: e.target.value } });
+  sendRfi = () => {
+    const rm = this.state.rfiModal; const m = this.byId(rm.id);
+    const statuses = { ...this.state.statuses, [rm.id]: 'rfi-sent' };
+    const extra = { ...this.state.extra, [rm.id]: { ...(this.state.extra[rm.id] || {}), rfi: { requested: [rm.template], template: rm.template, message: rm.message, sentAt: 'just now' } } };
+    const audit = [{ when: 'just now', actor: 'You', action: 'Request Info', merchant: m.name, id: m.id, reason: rm.template + ' requested', tier: m.riskTier }, ...this.state.audit];
+    this.setState({ statuses, extra, audit, rfiModal: null });
+    this.showToast('RFI sent — ' + m.name + ' moved to Awaiting Info');
+  };
+  simulateResponse = () => {
+    const id = this.state.openId; const m = this.byId(id);
+    const baseRfi = this.ext(m).rfi || m.rfi || {};
+    const response = (m.rfi && m.rfi.response) || { note: 'Merchant uploaded the requested documents matching the registered entity.', attachments: ['proof_of_address.pdf', 'bank_statement.pdf'] };
+    const statuses = { ...this.state.statuses, [id]: 'rfi-responded' };
+    const extra = { ...this.state.extra, [id]: { ...(this.state.extra[id] || {}), rfi: { ...baseRfi, respondedAt: 'just now', response } } };
+    const audit = [{ when: 'just now', actor: 'Merchant', action: 'RFI Responded', merchant: m.name, id, reason: 'Submitted ' + (response.attachments || []).length + ' document(s)', tier: m.riskTier }, ...this.state.audit];
+    this.setState({ statuses, extra, audit });
+    this.showToast(m.name + ' responded — moved to Ready to Decide');
+    const segs = [{ t: 'The merchant just responded. ' }, { t: response.note }, { t: ' I can ' }, { t: 'summarize whether it resolves the flag', cite: 'rfi' }, { t: ' — ask me, or decide directly above.' }];
+    setTimeout(() => { this.setState({ thinking: id }); setTimeout(() => { this.pushMsg(id, { role: 'assistant', segs, action: null }); this.setState({ thinking: null }); this.scrollChat(); }, 650); }, 200);
+  };
+  nudge = () => { const m = this.byId(this.state.openId); const audit = [{ when: 'just now', actor: 'You', action: 'RFI reminder', merchant: m.name, id: m.id, reason: 'Reminder sent to merchant contact', tier: m.riskTier }, ...this.state.audit]; this.setState({ audit }); this.showToast('Reminder sent to ' + m.name); };
+  cancelRfi = () => { const id = this.state.openId; const m = this.byId(id); this.setState({ statuses: { ...this.state.statuses, [id]: 'flagged' } }); this.showToast('RFI cancelled — ' + m.name + ' back in Needs Review'); };
+
+  // ---------- misc ----------
+  showToast(text) { this.setState({ toast: text }); clearTimeout(this._toastT); this._toastT = setTimeout(() => this.setState({ toast: null }), 3000); }
+  toggleFourEyes = () => { const v = !this.state.fourEyes; this.setState({ fourEyes: v }); this.showToast('Four-eyes (maker-checker) ' + (v ? 'enabled' : 'disabled')); };
+  onSearch = (e) => this.setState({ search: e.target.value });
+  toggleBell = () => this.setState({ notifOpen: !this.state.notifOpen });
+  setFilter = (tier) => this.setState({ filterTier: tier });
+  toggleSort = () => this.setState({ sortBy: this.state.sortBy === 'risk' ? 'time' : 'risk' });
+  exportAudit = () => this.showToast('Audit export queued — INFORM recordkeeping bundle');
+  policyToast = () => this.showToast('Policy simulation is stubbed in this prototype');
+  stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+
+  // ---------- icons ----------
+  ic(name, color) {
+    const c = color || 'currentColor';
+    const P = (d, extra) => React.createElement('path', Object.assign({ d }, extra || {}));
+    const sets = {
+      portfolio: ['M3 3h7v7H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 14h7v7H3z'],
+      queue: ['M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+      monitoring: ['M3 12h4l2 7 4-15 2 8h6'],
+      policies: ['M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'],
+      audit: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6M16 13H8M16 17H8'],
+      check: ['M20 6L9 17l-5-5'],
+      x: ['M18 6L6 18M6 6l12 12'],
+      info: ['M12 16v-4M12 8h.01'],
+      file: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6'],
+      rotate: ['M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.7 3M3 4v4h4'],
+      flag: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7'],
+      collapse: ['M11 17l-5-5 5-5M18 17l-5-5 5-5'],
+      menu: ['M3 12h18M3 6h18M3 18h18'],
+    };
+    const paths = sets[name] || sets.info;
+    return React.createElement('svg', { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, paths.map((d, i) => P(d, { key: i })));
+  }
+
+  // ---------- chat body builder ----------
+  buildChat(messages) {
+    const rows = messages.map((msg, i) => {
+      const isUser = msg.role === 'user';
+      const rowStyle = isUser
+        ? { alignSelf: 'flex-end', maxWidth: '84%', background: '#2B6CF6', color: '#fff', borderRadius: '14px 14px 4px 14px', padding: '11px 14px', fontSize: '13.5px', lineHeight: 1.5, animation: 'vk-fadeup .2s ease' }
+        : { alignSelf: 'flex-start', maxWidth: '90%', background: '#F4F7FC', border: '1px solid #E7ECF4', color: '#2C3A4A', borderRadius: '14px 14px 14px 4px', padding: '12px 15px', fontSize: '13.5px', lineHeight: 1.6, animation: 'vk-fadeup .2s ease' };
+      return React.createElement('div', { key: i, style: rowStyle }, this.buildBody(msg));
+    });
+    return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } }, rows);
+  }
+
+  buildBody(msg) {
+    const isUser = msg.role === 'user';
+    if (isUser) return React.createElement('span', { style: { whiteSpace: 'pre-wrap' } }, msg.segs.map(s => s.t).join(''));
+    const parts = msg.segs.map((s, i) => s.cite
+      ? React.createElement('span', { key: i, onClick: () => this.citeClick(s.cite), style: { color: '#2B6CF6', cursor: 'pointer', borderBottom: '1.5px dashed #9BBDFB', fontWeight: 600, whiteSpace: 'pre-wrap' } }, s.t)
+      : React.createElement('span', { key: i, style: { whiteSpace: 'pre-wrap' } }, s.t));
+    const els = [React.createElement('div', { key: 'txt' }, parts)];
+    const labels = { rfi: 'Open RFI draft', approve: 'Approve merchant', reopen: 'Reopen case', reflag: 'Re-flag for review' };
+    const acts = { rfi: () => this.openRfi(this.state.openId), approve: () => this.askDecision('approve'), reopen: () => this.askDecision('reopen'), reflag: () => this.askDecision('reflag') };
+    if (msg.action && labels[msg.action]) {
+      els.push(React.createElement('button', { key: 'act', onClick: acts[msg.action], style: { marginTop: 10, fontSize: 12.5, fontWeight: 700, color: '#fff', background: '#2B6CF6', border: 'none', borderRadius: 9, padding: '8px 13px', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' } }, labels[msg.action]));
+    }
+    return React.createElement('div', null, els);
+  }
+
+  // =================================================================
+  renderVals() {
+    const S = this.state;
+    if (!S.db) return {
+      loading: true, isPortfolio: false, isQueue: false, isCase: false, isMonitoring: false, isPolicies: false, isAudit: false,
+      navItems: [], kpis: [], attention: [], queueTabs: [], queueRows: [], chatMessages: [], suggestions: [], graphNodes: [], graphEdges: [],
+      confirmOpen: false, rfiOpen: false, toastShow: false, searchHasResults: false, notifOpen: false, thinking: false,
+      sidebarStyle: 'width:70px;flex:none;background:#fff;border-right:1px solid #E7ECF4;display:flex;flex-direction:column',
+      navHeaderStyle: 'display:flex;justify-content:center;padding:18px 0 10px', navWordmarkStyle: 'display:none',
+      navToggleStyle: 'display:none', navToggleIcon: '', navToggleLabelStyle: 'display:none',
+      navFooterStyle: 'margin-top:auto;padding:14px 0;display:flex;justify-content:center', navUserStyle: 'display:none',
+      prismOuterStyle: 'width:392px;flex:none;border-left:1px solid #E7ECF4;background:#fff', prismOpen: false, prismCollapsed: false,
+      prismSubtitle: '', prismPlaceholder: '',
+    };
+    const TIER = this.TIER, STM = this.STM;
+    const view = S.view;
+    const collapsed = S.navCollapsed;
+
+    // ---- nav / prism chrome ----
+    const sidebarBase = 'flex:none;background:#fff;border-right:1px solid #E7ECF4;display:flex;flex-direction:column;z-index:5;transition:width .18s ease';
+    const sidebarStyle = (collapsed ? 'width:70px;' : 'width:236px;') + sidebarBase;
+    const navHeaderStyle = collapsed ? 'display:flex;justify-content:center;padding:18px 0 10px' : 'display:flex;align-items:center;gap:11px;padding:20px 18px 14px';
+    const navWordmarkStyle = collapsed ? 'display:none' : 'line-height:1.05';
+    const navToggleStyle = (collapsed ? 'display:flex;align-items:center;justify-content:center;margin:0 12px 8px;padding:9px 0;' : 'display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:8px 11px;') + 'border:none;background:#F4F7FC;border-radius:9px;color:#8492AB;font-size:12px;font-weight:600;cursor:pointer';
+    const navToggleIcon = this.ic(collapsed ? 'menu' : 'collapse', '#8492AB');
+    const navToggleLabelStyle = collapsed ? 'display:none' : 'flex:1;text-align:left';
+    const navFooterStyle = collapsed ? 'margin-top:auto;padding:14px 0;border-top:1px solid #EEF1F7;display:flex;justify-content:center' : 'margin-top:auto;padding:14px 16px;border-top:1px solid #EEF1F7;display:flex;align-items:center;gap:10px';
+    const navUserStyle = collapsed ? 'display:none' : 'min-width:0;line-height:1.2';
+    const prismCollapsed = S.prismCollapsed;
+    const prismOuterStyle = prismCollapsed
+      ? 'width:56px;flex:none;border-left:1px solid #E7ECF4;background:#fff;display:flex;flex-direction:column;align-items:center;min-height:0;transition:width .18s ease'
+      : 'width:392px;flex:none;border-left:1px solid #E7ECF4;background:#fff;display:flex;flex-direction:column;min-height:0;transition:width .18s ease';
+
+    // ---- nav ----
+    const navDef = [
+      { key: 'portfolio', label: 'Portfolio', icon: 'portfolio' },
+      { key: 'queue', label: 'Review Queue', icon: 'queue', count: this.M().filter(m => ['flagged', 'pending-second', 'rfi-sent', 'rfi-responded', 'declined'].includes(this.statusOf(m))).length },
+      { key: 'monitoring', label: 'Monitoring', icon: 'monitoring', count: this.M().filter(m => this.ext(m).reflagged ? false : (m.monitoringAlert && this.statusOf(m) === 'approved')).length },
+      { key: 'policies', label: 'Policies', icon: 'policies' },
+      { key: 'audit', label: 'Audit & Reporting', icon: 'audit' },
+    ];
+    const navItems = navDef.map(n => {
+      const active = view === n.key || (n.key === 'queue' && view === 'case');
+      return {
+        label: n.label, icon: this.ic(n.icon, active ? '#fff' : '#8492AB'),
+        onClick: () => this.nav(n.key),
+        count: n.count ? n.count : '',
+        style: collapsed
+          ? ('display:flex;align-items:center;justify-content:center;width:100%;padding:11px 0;border:none;border-radius:10px;cursor:pointer;color:' + (active ? '#fff' : '#5A6B85') + ';background:' + (active ? 'linear-gradient(135deg,#2B6CF6,#1E51C9)' : 'transparent'))
+          : ('display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:none;border-radius:10px;font-size:13.5px;font-weight:' + (active ? '700' : '600') + ';cursor:pointer;text-align:left;color:' + (active ? '#fff' : '#5A6B85') + ';background:' + (active ? 'linear-gradient(135deg,#2B6CF6,#1E51C9)' : 'transparent')),
+        labelStyle: collapsed ? 'display:none' : 'flex:1;text-align:left',
+        badgeStyle: (!collapsed && n.count) ? ('font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;background:' + (active ? 'rgba(255,255,255,.22)' : '#EEF1F7') + ';color:' + (active ? '#fff' : '#8492AB')) : 'display:none',
+      };
+    });
+
+    // ---- search ----
+    const sterm = S.search.trim().toLowerCase();
+    const searchResults = sterm ? this.M().filter(m => m.name.toLowerCase().includes(sterm) || m.id.toLowerCase().includes(sterm) || m.category.toLowerCase().includes(sterm)).slice(0, 6).map(m => {
+      const st = this.statusOf(m); const meta = STM[st];
+      return { name: m.name, id: m.id, statusLabel: meta.label, onClick: () => this.openCase(m.id), dot: 'width:9px;height:9px;border-radius:50%;flex:none;background:' + meta.color, pill: 'font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 8px;color:' + meta.color + ';background:' + meta.bg };
+    }) : [];
+
+    // ---- notifications ----
+    const notifs = [
+      { text: 'Bluewave Components flagged — high tier, network recurrence', when: '3h ago', id: 'MERCH-90412', color: '#E5484D' },
+      { text: 'Cobalt Tools responded to your RFI', when: '2h ago', id: 'MERCH-90288', color: '#0E9F6E' },
+      { text: 'Pinnacle Electronics filed an appeal', when: '1d ago', id: 'MERCH-90102', color: '#E8910C' },
+      { text: 'Monitoring alert: Atlas Fitness payout recurrence', when: '2d ago', id: 'MERCH-89903', color: '#E8910C' },
+    ].map(n => ({ text: n.text, when: n.when, onClick: () => this.openCase(n.id), dot: 'width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:' + n.color }));
+
+    const base = {
+      loading: false,
+      isPortfolio: view === 'portfolio', isQueue: view === 'queue', isCase: view === 'case',
+      isMonitoring: view === 'monitoring', isPolicies: view === 'policies', isAudit: view === 'audit',
+      navItems, search: S.search, onSearchInput: this.onSearch,
+      searchHasResults: searchResults.length > 0, searchResults,
+      onToggleFourEyes: this.toggleFourEyes, fourEyesOn: S.fourEyes, fourEyesText: S.fourEyes ? 'On' : 'Off',
+      fourEyesStyle: 'display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid ' + (S.fourEyes ? '#C7BCF9' : '#E7ECF4') + ';color:' + (S.fourEyes ? '#6D45F5' : '#8492AB') + ';background:' + (S.fourEyes ? '#F1ECFE' : '#fff'),
+      onBell: this.toggleBell, notifOpen: S.notifOpen, notifs,
+      toastShow: !!S.toast, toastText: S.toast || '',
+      stop: this.stop,
+      onGoMonitoring: () => this.nav('monitoring'),
+      sidebarStyle, navHeaderStyle, navWordmarkStyle, navToggleStyle, navToggleIcon, navToggleLabelStyle, navFooterStyle, navUserStyle, onToggleNav: this.toggleNav,
+      prismOuterStyle, prismOpen: !prismCollapsed, prismCollapsed, onTogglePrism: this.togglePrism,
+    };
+
+    // ---- PORTFOLIO ----
+    if (view === 'portfolio') Object.assign(base, this.portfolioVM());
+    // ---- QUEUE ----
+    if (view === 'queue') Object.assign(base, this.queueVM());
+    else { base.queueTabs = base.queueTabs || []; base.queueRows = base.queueRows || []; base.tierFilters = base.tierFilters || []; }
+    // ---- CASE ----
+    if (view === 'case') Object.assign(base, this.caseVM());
+    // ---- MONITORING ----
+    if (view === 'monitoring') Object.assign(base, this.monitoringVM());
+    // ---- POLICIES ----
+    if (view === 'policies') Object.assign(base, this.policiesVM());
+    // ---- AUDIT ----
+    if (view === 'audit') Object.assign(base, this.auditVM());
+
+    // ---- prism (global copilot rail; overrides case chat keys) ----
+    Object.assign(base, this.prismVM());
+    // ---- modals ----
+    Object.assign(base, this.modalVM());
+    return base;
+  }
+
+  portfolioVM() {
+    const P = this.state.db.PORTFOLIO; const TIER = this.TIER;
+    const cnt = k => this.countTab(k);
+    const kdef = [
+      { value: '4,182', label: 'Merchants verified', sub: 'last 30 days', icon: 'check', accent: '#2B6CF6' },
+      { value: '97.3%', label: 'Automation rate', sub: 'auto-decided, no human touch', icon: 'monitoring', accent: '#7A5AF8' },
+      { value: '91.4%', label: 'Pass rate', sub: 'approved of all decisioned', icon: 'check', accent: '#1E9E48' },
+      { value: String(cnt('flagged') + cnt('rfi-sent') + cnt('rfi-responded') + cnt('declined')), label: 'In your queue', sub: 'exceptions needing judgment', icon: 'queue', accent: '#E8910C' },
+    ];
+    const kpis = kdef.map((k, i) => ({
+      value: k.value, label: k.label, sub: k.sub, icon: this.ic(k.icon, k.accent),
+      wrap: 'min-width:0;padding:0 20px;' + (i > 0 ? 'border-left:1px solid #EEF1F7;' : '') + (i === 0 ? 'padding-left:0;' : ''),
+      iconWrap: 'width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:' + k.accent + '18',
+    }));
+    const att = [
+      { key: 'flagged', tagLabel: 'Needs Review', label: 'flagged for your decision', tier: 'medium' },
+      { key: 'rfi-responded', tagLabel: 'Ready to Decide', label: 'responded to RFI', tier: 'low' },
+      { key: 'rfi-sent', tagLabel: 'Awaiting Info', label: 'RFI in flight', tier: 'info' },
+      { key: 'declined', tagLabel: 'Appeals', label: 'declined · appealable', tier: 'high' },
+    ];
+    const tcol = { medium: '#E8910C', low: '#0E9F6E', info: '#2B6CF6', high: '#E5484D' };
+    const tbg = { medium: '#FDF2E0', low: '#E3F6EE', info: '#EAF1FE', high: '#FDECEC' };
+    const attention = att.map(a => ({
+      tagLabel: a.tagLabel, label: a.label, count: this.countTab(a.key),
+      onClick: () => this.setState({ view: 'queue', queueTab: a.key }),
+      wrap: 'text-align:left;background:#fff;border:1px solid #E7ECF4;border-radius:14px;box-shadow:0 2px 10px rgba(20,40,80,.04);padding:18px;cursor:pointer;transition:transform .12s,box-shadow .12s',
+      tag: 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:7px;padding:4px 9px;color:' + tcol[a.tier] + ';background:' + tbg[a.tier],
+    }));
+    const maxTotal = Math.max.apply(null, P.riskDist.map(d => d.low + d.medium + d.high));
+    const H = 130;
+    const riskBars = P.riskDist.map(d => {
+      const tot = d.low + d.medium + d.high; const sc = (H) / maxTotal;
+      return {
+        day: d.day,
+        high: 'height:' + Math.max(d.high * sc, d.high ? 3 : 0) + 'px;background:#E5484D',
+        medium: 'height:' + Math.max(d.medium * sc, d.medium ? 3 : 0) + 'px;background:#E8910C',
+        low: 'height:' + (d.low * sc) + 'px;background:#2BA84A',
+      };
+    });
+    const monAlerts = this.M().filter(m => m.monitoringAlert && !this.ext(m).reflagged).map(m => ({
+      name: m.name, text: m.monitoringAlert.label, when: this.ext(m).reflagged ? 're-flagged' : m.monitoringAlert.when,
+      onClick: () => this.openCase(m.id),
+      dot: 'width:9px;height:9px;border-radius:50%;margin-top:4px;flex:none;background:' + (m.monitoringAlert.severity === 'high' ? '#E5484D' : '#E8910C'),
+    }));
+    if (!monAlerts.length) monAlerts.push({ name: 'All clear', text: 'No monitoring alerts in the current window.', when: '', onClick: () => {}, dot: 'width:9px;height:9px;border-radius:50%;margin-top:4px;flex:none;background:#2BA84A' });
+    const autoBar = {
+      approved: 'width:88.7%;background:#1E9E48',
+      blocked: 'width:7.6%;background:#E5484D',
+      human: 'width:3.7%;background:#2B6CF6',
+    };
+    return { kpis, attention, riskBars, monAlerts, autoBar };
+  }
+
+  queueVM() {
+    const TIER = this.TIER, STM = this.STM;
+    const tab = this.state.queueTab;
+    const queueTabs = this.TABS.map(t => {
+      const active = t.key === tab; const count = this.countTab(t.key);
+      return {
+        label: t.label, count, onClick: () => this.setState({ queueTab: t.key }),
+        style: 'display:flex;align-items:center;gap:8px;padding:11px 4px 13px;margin-right:18px;border:none;background:none;font-size:13.5px;font-weight:' + (active ? '700' : '600') + ';color:' + (active ? '#16223D' : '#8492AB') + ';cursor:pointer;border-bottom:2.5px solid ' + (active ? '#2B6CF6' : 'transparent') + ';margin-bottom:-1px',
+        badge: 'font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;background:' + (active ? '#EAF1FE' : '#F0F3F8') + ';color:' + (active ? '#2B6CF6' : '#8492AB'),
+      };
+    });
+    const filters = [{ k: 'all', l: 'All tiers' }, { k: 'high', l: 'High' }, { k: 'medium', l: 'Medium' }, { k: 'low', l: 'Low' }];
+    const tierFilters = filters.map(f => {
+      const active = this.state.filterTier === f.k;
+      return { label: f.l, onClick: () => this.setFilter(f.k), style: 'font-size:12.5px;font-weight:600;border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid ' + (active ? '#2B6CF6' : '#E7ECF4') + ';color:' + (active ? '#2B6CF6' : '#8492AB') + ';background:' + (active ? '#EAF1FE' : '#fff') };
+    });
+    let rows = this.M().filter(m => this.tabOf(this.statusOf(m)) === tab);
+    if (this.state.filterTier !== 'all') rows = rows.filter(m => m.riskTier === this.state.filterTier);
+    rows.sort((a, b) => this.state.sortBy === 'risk' ? b.riskScore - a.riskScore : 0);
+    const queueRows = rows.map(m => {
+      const st = this.statusOf(m); const meta = STM[st]; const tier = TIER[m.riskTier];
+      return {
+        id: m.id, name: m.name, category: m.category, riskScore: m.riskScore, tldr: m.tldr,
+        tierLabel: tier.label, newInfo: !!m.newInfo && st === 'rfi-responded',
+        onOpen: () => this.openCase(m.id),
+        scoreWrap: 'width:58px;height:58px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;color:' + tier.color + ';background:' + tier.bg,
+        tierBadge: 'font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:6px;padding:3px 8px;color:' + tier.color + ';background:' + tier.bg,
+        statusPill: 'font-size:11.5px;font-weight:700;border-radius:8px;padding:5px 11px;white-space:nowrap;color:' + meta.color + ';background:' + meta.bg,
+        statusLabel: meta.label, timeLabel: m.inQueue,
+        chips: m.reasonCodes.map(rc => ({ label: rc.label, style: 'font-size:11.5px;font-weight:600;border-radius:7px;padding:4px 9px;color:' + TIER[rc.tier].color + ';background:' + TIER[rc.tier].bg })),
+      };
+    });
+    return {
+      queueTabs, tierFilters, queueRows, queueEmpty: queueRows.length === 0,
+      sortLabel: this.state.sortBy === 'risk' ? 'Risk score' : 'Time in queue', onToggleSort: this.toggleSort,
+      resultsLabel: queueRows.length + ' merchant' + (queueRows.length === 1 ? '' : 's'),
+    };
+  }
+
+  caseVM() {
+    const TIER = this.TIER, STM = this.STM, HI = this.state.highlight;
+    const m = this.byId(this.state.openId); if (!m) return {};
+    const e = this.ext(m); const st = this.statusOf(m); const meta = STM[st]; const tier = TIER[m.riskTier];
+    const cardBase = 'background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(20,40,80,.05);padding:20px 22px;margin-top:14px;transition:box-shadow .2s,border-color .2s;';
+    const cardStyle = (key) => cardBase + (this.cardFor(HI || '') === key ? 'border:1.5px solid #2B6CF6;box-shadow:0 0 0 4px rgba(43,108,246,.12);' : 'border:1px solid #E7ECF4;');
+
+    // header actions
+    const A = [];
+    const mkAct = (label, kind, onClick, icon) => {
+      const styles = {
+        approve: 'color:#fff;background:#1E9E48;border:none',
+        decline: 'color:#fff;background:#E5484D;border:none',
+        primary: 'color:#fff;background:#2B6CF6;border:none',
+        ghost: 'color:#5A6B85;background:#fff;border:1px solid #E7ECF4',
+        violet: 'color:#fff;background:#6D45F5;border:none',
+      };
+      A.push({ label, onClick, icon: icon ? this.ic(icon, kind === 'ghost' ? '#5A6B85' : '#fff') : null, style: 'display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;' + styles[kind] });
+    };
+    if (st === 'flagged') { mkAct('Approve', 'approve', () => this.askDecision('approve'), 'check'); mkAct('Decline', 'decline', () => this.askDecision('decline'), 'x'); mkAct('Request Info', 'ghost', () => this.askDecision('request-info'), 'file'); }
+    else if (st === 'rfi-responded') { mkAct('Approve', 'approve', () => this.askDecision('approve'), 'check'); mkAct('Decline', 'decline', () => this.askDecision('decline'), 'x'); mkAct('Re-request Info', 'ghost', () => this.askDecision('rerequest'), 'file'); }
+    else if (st === 'declined') { mkAct('Reopen case', 'primary', () => this.askDecision('reopen'), 'rotate'); }
+    else if (st === 'approved') { if (m.monitoringAlert && !e.reflagged) mkAct('Re-flag for review', 'violet', () => this.askDecision('reflag'), 'flag'); else A.push({ label: 'Approved · monitoring active', onClick: () => {}, icon: this.ic('check', '#1E9E48'), style: 'display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;border-radius:10px;padding:10px 16px;color:#1E9E48;background:#E7F6EC;border:none;cursor:default' }); }
+    else if (st === 'rfi-sent') { A.push({ label: 'Awaiting merchant response — see RFI panel below', onClick: () => {}, icon: this.ic('file', '#2B6CF6'), style: 'display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;border-radius:10px;padding:10px 16px;color:#2B6CF6;background:#EAF1FE;border:none;cursor:default' }); }
+
+    // pending second
+    const pending = st === 'pending-second' ? e.pending : null;
+
+    // reason weights
+    const total = m.reasonCodes.reduce((s, r) => s + 1, 0);
+    const weights = { high: [54, 32, 14], medium: [60, 40], low: [100] };
+    const reasonWeights = m.reasonCodes.map((rc, i) => {
+      const w = (weights[m.reasonCodes.length === 3 ? 'high' : m.reasonCodes.length === 2 ? 'medium' : 'low'] || [])[i] || Math.round(100 / m.reasonCodes.length);
+      return { label: rc.label, weight: w + '%', bar: 'height:100%;width:' + w + '%;border-radius:5px;background:' + TIER[rc.tier].color, pct: 'font-size:12px;font-weight:700;width:42px;text-align:right;color:' + TIER[rc.tier].color };
+    });
+
+    // identity
+    const id = m.identity;
+    const identityRows = [
+      { label: 'Legal name', value: id.businessName },
+      { label: 'EIN / TIN', value: id.ein },
+      { label: 'Registration', value: id.registration },
+      { label: 'Registered address', value: id.address },
+      { label: 'Operating geo', value: id.operatingGeo },
+    ];
+    const idBadge = (s) => {
+      const map = { 'Verified': ['#1E9E48', '#E7F6EC'], 'Failed': ['#E5484D', '#FDECEC'] };
+      const c = map[s] || (s.indexOf('Unverified') === 0 || s.indexOf('Undisclosed') === 0 ? ['#E8910C', '#FDF2E0'] : ['#8492AB', '#F0F3F8']);
+      return 'font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap;color:' + c[0] + ';background:' + c[1];
+    };
+    const uboRows = id.ubos.map(u => ({ name: u.name, pct: u.pct + '%', idStatus: u.idStatus, initials: this.initials(u.name), badge: idBadge(u.idStatus) }));
+
+    // verdicts
+    const vmark = { pass: '✓', flag: '!', fail: '✕' };
+    const vcol = { pass: ['#1E9E48', '#E7F6EC'], flag: ['#E8910C', '#FDF2E0'], fail: ['#E5484D', '#FDECEC'] };
+    const vdef = [['registry', 'Registry / EIN'], ['sanctions', 'Sanctions / PEP'], ['docLiveness', 'Document + liveness'], ['bank', 'Bank account']];
+    const verdictRows = vdef.map(([k, label]) => {
+      const v = m.verdicts[k]; const c = vcol[v.result]; const anchor = 'verdict-' + (k === 'docLiveness' ? 'doc' : k === 'bank' ? 'bank' : k === 'registry' ? 'registry' : k);
+      const hi = HI === anchor || HI === 'verdicts';
+      return {
+        label, source: v.source, result: v.label, mark: vmark[v.result], hasNote: !!v.note, note: v.note || '',
+        row: 'display:flex;align-items:flex-start;gap:11px;padding:9px;border-radius:10px;margin-bottom:4px;transition:background .2s;background:' + (hi ? '#EAF1FE' : 'transparent'),
+        icon: 'width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none;color:' + c[0] + ';background:' + c[1],
+        tag: 'font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:6px;padding:3px 9px;flex:none;color:' + c[0] + ';background:' + c[1],
+      };
+    });
+
+    // signals
+    const sdef = [['network', 'Network recurrence'], ['ring', 'Ring linkage'], ['device', 'Device'], ['geo', 'Geolocation consistency']];
+    const sevcol = { high: '#E5484D', medium: '#E8910C', low: '#1E9E48' };
+    const signalRows = sdef.map(([k, label]) => {
+      const s = m.signals[k]; const anchor = 'sig-' + k; const hi = HI === anchor;
+      return {
+        label, detail: s.detail, sevLabel: s.severity,
+        row: 'display:flex;gap:12px;align-items:flex-start;padding:11px;border-radius:10px;margin-bottom:4px;transition:background .2s;background:' + (hi ? '#EAF1FE' : (k === 'network' || k === 'ring') && s.severity === 'high' ? '#FFF7F7' : '#FAFBFE'),
+        dot: 'width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none;background:' + sevcol[s.severity],
+        sev: 'font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:5px;padding:2px 7px;color:' + sevcol[s.severity] + ';background:' + sevcol[s.severity] + '1c',
+      };
+    });
+
+    // graph
+    const selId = this.state.graphSel[m.id] || 'm';
+    const nodeById = {}; m.graph.nodes.forEach(n => nodeById[n.id] = n);
+    const typeStyle = (n) => {
+      if (n.fraud) return { fill: '#FDECEC', stroke: '#E5484D', glyph: '!', glyphFill: '#E5484D', label: '#C04646' };
+      const map = {
+        merchant: { fill: '#2B6CF6', stroke: '#2B6CF6', glyph: 'M', glyphFill: '#fff', label: '#16223D' },
+        ubo: { fill: '#EAF1FE', stroke: '#2B6CF6', glyph: 'U', glyphFill: '#2B6CF6', label: '#41506B' },
+        device: { fill: '#EEF2F8', stroke: '#7A8AA3', glyph: 'D', glyphFill: '#5A6B85', label: '#41506B' },
+        payout: { fill: '#FFF4E6', stroke: '#E8910C', glyph: '$', glyphFill: '#C8790A', label: '#41506B' },
+        entity: { fill: '#F1F4F9', stroke: '#9AA7BD', glyph: 'E', glyphFill: '#7A8AA3', label: '#5A6B85' },
+      };
+      return map[n.type] || map.entity;
+    };
+    const graphNodes = m.graph.nodes.map(n => {
+      const ts = typeStyle(n); const sel = n.id === selId;
+      return {
+        cx: n.x, cy: n.y, glyph: ts.glyph, label: n.label,
+        glyphY: n.y + 5, labelY: n.y + 38,
+        fill: ts.fill, stroke: sel ? '#16223D' : ts.stroke, sw: sel ? 3 : 2,
+        rOuter: sel ? 28 : (n.fraud ? 26 : 22), ring: sel ? 'rgba(43,108,246,.16)' : (n.fraud ? 'rgba(229,72,77,.14)' : 'transparent'),
+        glyphFill: ts.glyphFill, labelFill: ts.label,
+        onClick: () => this.selectNode(m.id, n.id),
+      };
+    });
+    const graphEdges = m.graph.edges.map(ed => {
+      const a = nodeById[ed.from], b = nodeById[ed.to]; const inc = ed.from === selId || ed.to === selId;
+      const danger = (a && a.fraud) || (b && b.fraud);
+      return {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 - 4,
+        stroke: inc ? (danger ? '#E5484D' : '#2B6CF6') : '#D4DCE8', w: inc ? 2.2 : 1.4,
+        dash: danger ? '5 4' : '0', label: inc ? ed.relation : '', labelFill: danger ? '#C04646' : '#8492AB',
+      };
+    });
+    const selNode = nodeById[selId];
+    const selTypeNames = { merchant: 'Merchant', ubo: 'Beneficial owner', device: 'Device', payout: 'Payout instrument', entity: 'Linked entity' };
+    const graphSelLinks = m.graph.edges.filter(ed => ed.from === selId || ed.to === selId).map(ed => {
+      const otherId = ed.from === selId ? ed.to : ed.from; const o = nodeById[otherId];
+      return { label: o.label, relation: ed.relation, onClick: () => this.selectNode(m.id, otherId), dot: 'width:8px;height:8px;border-radius:50%;flex:none;background:' + (o.fraud ? '#E5484D' : '#2B6CF6') };
+    });
+
+    // rfi
+    const rfi = e.rfi || m.rfi;
+    const hasResponse = rfi && (rfi.respondedAt || rfi.response);
+    const rfiAwaiting = st === 'rfi-sent';
+    const rfiStateMeta = hasResponse ? ['Responded', '#0E9F6E', '#E3F6EE'] : rfiAwaiting ? ['Awaiting', '#2B6CF6', '#EAF1FE'] : ['Closed', '#8492AB', '#F0F3F8'];
+
+    // history
+    const histBase = (e.decision ? [{ when: e.decision.when, label: e.decision.action + ' (reviewer: ' + e.decision.actor + ') — ' + e.decision.reason }] : []);
+    const hist = histBase.concat(m.history || []);
+    const historyRows = hist.map((h, i) => ({
+      label: h.label, when: h.when,
+      dot: 'width:11px;height:11px;border-radius:50%;border:2.5px solid ' + (i === 0 ? '#2B6CF6' : '#D4DCE8') + ';background:#fff;flex:none',
+      line: i === hist.length - 1 ? 'display:none' : 'width:2px;flex:1;min-height:20px;background:#EEF1F7;margin-top:2px',
+    }));
+
+    // chat
+    const chat = this.state.chats[m.id] || { messages: [], input: '' };
+    const citeStyle = 'color:#2B6CF6;cursor:pointer;border-bottom:1.5px dashed #9BBDFB;font-weight:600;white-space:pre-wrap';
+    const actLabels = { rfi: 'Open RFI draft', approve: 'Approve merchant', reopen: 'Reopen case', reflag: 'Re-flag for review' };
+    const actFns = { rfi: () => this.openRfi(m.id), approve: () => this.askDecision('approve'), reopen: () => this.askDecision('reopen'), reflag: () => this.askDecision('reflag') };
+    const chatMessages = chat.messages.map((msg, i) => {
+      const isUser = msg.role === 'user';
+      const segs = msg.segs.map((sg) => ({
+        t: sg.t,
+        onClick: (!isUser && sg.cite) ? () => this.citeClick(sg.cite) : undefined,
+        style: (!isUser && sg.cite) ? citeStyle : 'white-space:pre-wrap',
+      }));
+      const hasAction = !isUser && !!msg.action && !!actLabels[msg.action];
+      return {
+        key: i, segs, hasAction,
+        actionLabel: hasAction ? actLabels[msg.action] : '', actionOnClick: hasAction ? actFns[msg.action] : undefined,
+        rowStyle: isUser
+          ? 'align-self:flex-end;max-width:84%;background:#2B6CF6;color:#fff;border-radius:14px 14px 4px 14px;padding:11px 14px;font-size:13.5px;line-height:1.5'
+          : 'align-self:flex-start;max-width:90%;background:#F4F7FC;border:1px solid #E7ECF4;color:#2C3A4A;border-radius:14px 14px 14px 4px;padding:12px 15px;font-size:13.5px;line-height:1.6',
+      };
+    });
+    const suggestions = (m.copilot.suggestions || []).map(s => ({ label: s, onClick: () => this.runPrompt(m.id, s) }));
+
+    const recMeta = { approve: ['Approve', '#1E9E48', '#E7F6EC'], decline: ['Decline', '#E5484D', '#FDECEC'], 'request-info': ['Request Info', '#E8910C', '#FDF2E0'] };
+    const rec = recMeta[m.recommended.action] || recMeta['request-info'];
+
+    return {
+      onBackQueue: () => this.nav('queue'), caseBackLabel: this.STM[this.tabOf(st)] ? this.STM[this.tabOf(st)].label : 'Review Queue',
+      caseName: m.name, caseId: m.id, caseCategory: m.category, caseCountry: m.country, caseScore: m.riskScore, caseTldr: m.tldr,
+      caseScoreWrap: 'width:64px;height:64px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;color:' + tier.color + ';background:' + tier.bg,
+      caseTierBadge: 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:7px;padding:4px 10px;color:' + tier.color + ';background:' + tier.bg,
+      caseTierLabel: tier.label + ' risk',
+      caseStatusPill: 'font-size:12px;font-weight:700;border-radius:8px;padding:5px 12px;color:' + meta.color + ';background:' + meta.bg,
+      caseStatusLabel: meta.label,
+      caseActions: A,
+      casePendingBanner: !!pending, casePendingText: pending ? ('Your decision to ' + pending.label.toLowerCase() + ' awaits supervisor sign-off (four-eyes on high tier).') : '', onFinalizeSecond: this.finalizeSecond,
+      card_risk: cardStyle('risk'), card_identity: cardStyle('identity'), card_verdicts: cardStyle('verdicts'),
+      card_signals: cardStyle('signals'), card_graph: cardStyle('graph'), card_history: cardStyle('history'), card_rfi: cardStyle('rfi'),
+      recBadge: 'font-size:11.5px;font-weight:700;border-radius:8px;padding:5px 11px;color:' + rec[1] + ';background:' + rec[2], recLabel: rec[0],
+      reasonWeights, reasonEmpty: reasonWeights.length === 0,
+      identityRows, uboRows, verdictRows, signalRows, historyRows,
+      graphNodes, graphEdges,
+      graphSelType: selTypeNames[selNode.type] || 'Entity', graphSelTitle: selNode.label, graphSelFraud: !!selNode.fraud, graphSelLinks,
+      caseHasRfi: !!rfi, rfiSentAt: rfi ? rfi.sentAt : '', rfiRequestedItems: rfi ? rfi.requested : [],
+      rfiStateLabel: rfiStateMeta[0], rfiStatePill: 'font-size:11px;font-weight:700;border-radius:7px;padding:4px 10px;color:' + rfiStateMeta[1] + ';background:' + rfiStateMeta[2],
+      rfiHasResponse: !!hasResponse, rfiRespondedAt: hasResponse ? rfi.respondedAt : '', rfiResponseNote: hasResponse && rfi.response ? rfi.response.note : '', rfiAttachments: hasResponse && rfi.response ? rfi.response.attachments : [],
+      rfiAwaiting, onSimulateResponse: this.simulateResponse, onNudge: this.nudge, onCancelRfi: this.cancelRfi,
+      chatMessages, thinking: this.state.thinking === m.id, suggestions,
+      chatInput: chat.input, onChatInput: this.setChatInput, onChatKey: this.chatKey, onChatSend: this.sendChat,
+    };
+  }
+
+  monitoringVM() {
+    const rows = this.M().filter(m => m.monitoringAlert);
+    const monitorRows = rows.map(m => {
+      const reflagged = this.ext(m).reflagged; const sev = m.monitoringAlert.severity;
+      const sc = sev === 'high' ? '#E5484D' : '#E8910C';
+      return {
+        name: m.name, text: m.monitoringAlert.label + (reflagged ? ' — re-flagged, now in Needs Review' : ''),
+        when: m.monitoringAlert.when, onClick: () => this.openCase(m.id),
+        dot: 'width:11px;height:11px;border-radius:50%;flex:none;background:' + (reflagged ? '#2B6CF6' : sc),
+        sevLabel: reflagged ? 'Re-flagged' : (sev === 'high' ? 'High' : 'Medium'),
+        sev: 'font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:6px;padding:3px 8px;color:' + (reflagged ? '#2B6CF6' : sc) + ';background:' + (reflagged ? '#EAF1FE' : sc + '1c'),
+      };
+    });
+    return { monitorRows, monitorEmpty: monitorRows.length === 0 };
+  }
+
+  policiesVM() {
+    const TIER = this.TIER;
+    const policyRows = this.state.db.POLICIES.map(p => {
+      const t = TIER[p.tier.toLowerCase()];
+      return {
+        tier: p.tier, geo: p.geo, autoAction: p.autoAction, threshold: p.threshold, rules: p.rules + ' rules',
+        fourEyes: p.fourEyes ? 'Required' : '—',
+        tierBadge: 'font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 9px;color:' + t.color + ';background:' + t.bg,
+        actionStyle: 'font-weight:600;color:' + (p.autoAction.indexOf('Block') >= 0 ? '#E5484D' : p.autoAction.indexOf('Approve') >= 0 ? '#1E9E48' : '#2B6CF6'),
+      };
+    });
+    return { policyRows, onPolicyToast: this.policyToast };
+  }
+
+  auditVM() {
+    const tagFor = (a) => {
+      const x = a.toLowerCase();
+      const c = x.indexOf('approv') >= 0 ? ['#1E9E48', '#E7F6EC'] : x.indexOf('declin') >= 0 ? ['#E5484D', '#FDECEC'] : x.indexOf('reopen') >= 0 || x.indexOf('re-flag') >= 0 ? ['#6D45F5', '#EEEAFE'] : x.indexOf('respond') >= 0 ? ['#0E9F6E', '#E3F6EE'] : ['#2B6CF6', '#EAF1FE'];
+      return 'font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 9px;white-space:nowrap;color:' + c[0] + ';background:' + c[1];
+    };
+    const auditRows = this.state.audit.map(a => ({ when: a.when, action: a.action, merchant: a.merchant, reason: a.reason, actor: a.actor, tag: tagFor(a.action) }));
+    return { auditRows, onExportAudit: this.exportAudit };
+  }
+
+  modalVM() {
+    const c = this.state.confirm; const rm = this.state.rfiModal;
+    const out = { confirmOpen: !!c, rfiOpen: !!rm, onCancelConfirm: this.cancelConfirm, onConfirmReason: this.setConfirmReason, onConfirmDecision: this.confirmDecision, onCancelRfiModal: this.cancelRfiModal, onRfiMessageInput: this.setRfiMessage, onSendRfi: this.sendRfi };
+    if (c) {
+      const m = this.byId(c.id); const gate = this.state.fourEyes && m.riskTier === 'high' && (c.action === 'approve' || c.action === 'decline');
+      const iconMap = { approve: ['check', '#1E9E48', '#E7F6EC'], decline: ['x', '#E5484D', '#FDECEC'], reopen: ['rotate', '#2B6CF6', '#EAF1FE'], reflag: ['flag', '#6D45F5', '#EEEAFE'] };
+      const im = iconMap[c.action] || iconMap.approve;
+      const ctaColors = { approve: '#1E9E48', decline: '#E5484D', reopen: '#2B6CF6', reflag: '#6D45F5' };
+      out.confirmTitle = c.title; out.confirmBody = c.body; out.confirmReason = c.reason; out.confirmFourEyes = gate;
+      out.confirmIcon = this.ic(im[0], im[1]);
+      out.confirmIconWrap = 'width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;background:' + im[2];
+      out.confirmCta = gate ? 'Send for approval' : (c.action === 'approve' ? 'Approve' : c.action === 'decline' ? 'Decline' : c.action === 'reopen' ? 'Reopen' : 'Re-flag');
+      out.confirmCtaStyle = 'font-size:13px;font-weight:700;color:#fff;border:none;border-radius:10px;padding:10px 20px;cursor:pointer;background:' + (gate ? '#6D45F5' : ctaColors[c.action]);
+    }
+    if (rm) {
+      const m = this.byId(rm.id);
+      out.rfiModalMerchant = m.name; out.rfiModalMessage = rm.message;
+      out.rfiTemplateChips = Object.keys(this.RFI_TEMPLATES).map(t => {
+        const active = rm.template === t;
+        return { label: t, onClick: () => this.pickTemplate(t), style: 'font-size:12px;font-weight:600;border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid ' + (active ? '#2B6CF6' : '#E7ECF4') + ';color:' + (active ? '#2B6CF6' : '#8492AB') + ';background:' + (active ? '#EAF1FE' : '#fff') };
+      });
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>
